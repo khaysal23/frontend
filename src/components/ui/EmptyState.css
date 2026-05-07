@@ -1,0 +1,32 @@
+.empty-state {
+  background: white;
+  border: 1px solid #edf1f5;
+  border-radius: 10px;
+  padding: 34px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #e2f0f8;
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.empty-state h3 {
+  margin: 0 0 6px;
+  color: var(--text-main);
+  font-size: 18px;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
+}

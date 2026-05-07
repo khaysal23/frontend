@@ -1,0 +1,215 @@
+.timetable-create-page {
+  width: 100%;
+}
+
+.timetable-form-card {
+  width: 100%;
+  max-width: 960px;
+  padding: 24px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+  position: relative;
+}
+
+.form-group label {
+  display: block;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+.form-group select,
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--text-main);
+  background: white;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.programme-checklist {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  background: #f8fbfd;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.programme-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.programme-checklist input {
+  width: 18px;
+  height: 18px;
+}
+
+.searchable-box {
+  position: relative;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 12px;
+  height: 44px;
+  background: white;
+}
+
+.search-input-wrap svg {
+  color: var(--text-muted);
+}
+
+.search-input-wrap input {
+  border: none;
+  padding: 0;
+  height: 40px;
+  outline: none;
+}
+
+.search-results {
+  position: absolute;
+  top: 75px;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  z-index: 50;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.search-results button {
+  width: 100%;
+  border: none;
+  background: white;
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.search-results button:hover {
+  background: #f5f9fc;
+}
+
+.search-results button strong {
+  display: block;
+  color: var(--text-main);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.search-results button span,
+.search-results button small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.search-empty {
+  padding: 14px;
+  color: var(--text-muted);
+}
+
+.course-detection-box {
+  margin-top: 10px;
+  background: #fff4d8;
+  border: 1px solid #f4c15d;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.course-detection-box strong {
+  display: block;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.course-detection-box p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.shared-badge {
+  display: inline-block !important;
+  width: fit-content;
+  background: #e2f0f8;
+  color: var(--primary) !important;
+  border: 1px solid #c8deea;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px !important;
+  font-weight: 800;
+  margin: 4px 0;
+}
+
+.selected-programmes-box {
+  background: #e2f0f8;
+  border: 1px solid #c8deea;
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.selected-programmes-box strong {
+  color: var(--text-main);
+}
+
+.selected-programmes-box p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 7px;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .timetable-form-card {
+    padding: 18px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

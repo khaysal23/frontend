@@ -1,0 +1,252 @@
+.venue-page {
+  width: 100%;
+}
+
+.venue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.venue-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #071829;
+}
+
+.add-venue-btn {
+  background: #0f4560;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-venue-btn:hover {
+  background: #0b354a;
+}
+
+.venue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.venue-card {
+  background: white;
+  border-radius: 8px;
+  padding: 18px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.venue-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  position: relative;
+}
+
+.venue-icon {
+  width: 42px;
+  height: 42px;
+  background: #e2f0f8;
+  color: #0f4560;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.venue-card h2 {
+  margin: 2px 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #071829;
+}
+
+.venue-card-top p {
+  margin: 0;
+  font-size: 13px;
+  color: #657386;
+}
+
+.delete-venue-btn {
+  position: absolute;
+  right: 0;
+  top: 8px;
+  background: none;
+  border: none;
+  color: #ff1f1f;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.delete-venue-btn:hover {
+  transform: scale(1.1);
+}
+
+.venue-card-bottom {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.venue-card-bottom p {
+  margin: 0;
+  color: #657386;
+  font-size: 14px;
+}
+
+.venue-status {
+  border: none;
+  border-radius: 14px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.venue-status.available {
+  background: #3b91c6;
+  color: white;
+}
+
+.venue-status.occupied {
+  background: #e2e7eb;
+  color: #003b5c;
+}
+
+.venue-status.under-maintenance {
+  background: #eef2f5;
+  color: #526173;
+}
+
+/* MODAL */
+.venue-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 24, 41, 0.35);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 20px;
+}
+
+.venue-modal {
+  background: white;
+  width: 520px;
+  max-width: calc(100% - 32px);
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+
+.venue-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.venue-modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #071829;
+  font-weight: 700;
+}
+
+.close-venue-modal {
+  background: none;
+  border: none;
+  color: #5f6873;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.venue-modal label {
+  display: block;
+  color: #071829;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.venue-modal input,
+.venue-modal select {
+  width: 100%;
+  height: 40px;
+  border: 1px solid #d8e0e7;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 14px;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  outline: none;
+  background: white;
+}
+
+.venue-modal input:focus,
+.venue-modal select:focus {
+  border-color: #2d91c8;
+  box-shadow: 0 0 0 2px rgba(45, 145, 200, 0.14);
+}
+
+.venue-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.cancel-venue-btn,
+.save-venue-btn {
+  height: 40px;
+  border-radius: 6px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-venue-btn {
+  background: white;
+  border: 1px solid #d8e0e7;
+  color: #071829;
+}
+
+.save-venue-btn {
+  background: #0f4560;
+  color: white;
+  border: none;
+}
+
+.save-venue-btn:hover {
+  background: #0b354a;
+}
+
+@media (max-width: 900px) {
+  .venue-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .venue-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .venue-modal-actions {
+    flex-direction: column;
+  }
+}

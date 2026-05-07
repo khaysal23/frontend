@@ -1,0 +1,62 @@
+.ui-btn {
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: 0.2s ease;
+}
+
+.ui-btn.md {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.ui-btn.lg {
+  height: 52px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.ui-btn.primary {
+  background: var(--primary);
+  color: white;
+}
+
+.ui-btn.primary:hover {
+  background: var(--primary-dark);
+}
+
+.ui-btn.secondary {
+  background: white;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+.ui-btn.secondary:hover {
+  background: #f5f7fa;
+}
+
+.ui-btn.danger {
+  background: var(--danger);
+  color: white;
+}
+
+.ui-btn.success {
+  background: var(--success);
+  color: white;
+}
+
+.ui-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ui-btn-icon {
+  display: grid;
+  place-items: center;
+}

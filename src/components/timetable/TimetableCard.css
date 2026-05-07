@@ -1,0 +1,17 @@
+.card {
+  background: #f9f9f9;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+/* ❌ CANCELLED */
+.card.cancelled {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* 🔥 CONFLICT */
+.card.conflict {
+  border: 2px solid red;
+  background: #ffe6e6;
+}

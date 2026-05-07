@@ -1,0 +1,74 @@
+.grid {
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* HEADER */
+.header {
+  display: grid;
+  grid-template-columns: 100px repeat(5, 1fr);
+  background: #123e57;
+  color: white;
+  padding: 10px;
+  font-weight: bold;
+}
+
+/* ROW */
+.row {
+  display: grid;
+  grid-template-columns: 100px repeat(5, 1fr);
+}
+
+/* TIME */
+.time {
+  padding: 10px;
+  background: #f0f0f0;
+  text-align: center;
+}
+
+/* CELL */
+.cell {
+  height: 100px;
+  border: 1px solid #eee;
+  padding: 5px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  overflow-y: auto;
+}
+
+/* CARD */
+.card {
+  padding: 5px;
+  border-radius: 6px;
+  cursor: grab;
+  font-size: 12px;
+}
+
+/* DRAG */
+.card:active {
+  cursor: grabbing;
+}
+
+/* CONFLICT */
+.cell.conflict {
+  background: #ffe6e6;
+  border: 2px solid red;
+}
+
+/* CAPACITY */
+.cell.capacity {
+  background: #fff3cd;
+  border: 2px solid orange;
+}
+
+/* DRAG GHOST */
+.drag-overlay {
+  background: #333;
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+}
