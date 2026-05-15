@@ -6,7 +6,7 @@ export const departments = [
 export const programmesByDepartment = {
   "Computer Science and Engineering": [
     "BSc Computer Science",
-    "BSc Computer Engineering",
+    "BSc Computer Engineering and IT",
     "BSc Business Information Technology",
   ],
 

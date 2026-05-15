@@ -1,5 +1,19 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import {
+  FaGraduationCap,
+  FaUser,
+  FaEnvelope,
+  FaLock,
+  FaIdCard,
+  FaUniversity,
+  FaBookOpen,
+  FaCalendarAlt,
+  FaPhoneAlt,
+  FaBell,
+  FaSms,
+  FaDoorOpen,
+} from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 import {
   departments,
@@ -19,12 +33,16 @@ export default function SignUpPage() {
     department: "",
     programme: "",
     year: "",
+    semester: "",
+    phone: "",
     registrationNumber: "",
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const years = ["Year 1", "Year 2", "Year 3", "Year 4"];
+  const semesters = ["Semester 1", "Semester 2"];
 
   const availableProgrammes = form.department
     ? getProgrammesForDepartment(form.department)
@@ -44,20 +62,24 @@ export default function SignUpPage() {
     return /^\d{4}-\d{2}-\d{5}$/.test(value);
   };
 
+  const normalizePhone = (value) => {
+    return value.replace(/\s+/g, "").replace("+", "");
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
     if (name === "department") {
-      setForm({
-        ...form,
+      setForm((prev) => ({
+        ...prev,
         department: normalizeDepartment(value),
         programme: "",
-      });
+      }));
       setError("");
       return;
     }
 
-    setForm({ ...form, [name]: value });
+    setForm((prev) => ({ ...prev, [name]: value }));
     setError("");
   };
 
@@ -81,118 +103,263 @@ export default function SignUpPage() {
       return;
     }
 
+    if (!form.semester) {
+      setError("Please select semester.");
+      return;
+    }
+
     try {
+      setLoading(true);
+
       await signup({
         ...form,
+        phone: normalizePhone(form.phone),
         registration_number: form.registrationNumber,
       });
 
       navigate("/student");
-    } catch {
-      setError("Failed to create account");
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "Failed to create account");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="signup-page">
-      <form className="signup-card" onSubmit={handleSignup}>
-        <h1>Create Student Account</h1>
-        <p>Register to access your timetable features</p>
+      <div className="signup-shell">
+        <aside className="signup-brand-panel">
+          <div className="brand-icon">
+            <FaGraduationCap />
+          </div>
 
-        {error && <div className="signup-error">{error}</div>}
+          <h1>COICT TMS</h1>
+          <p>
+            Create your student account and access your semester timetable,
+            notifications, venue updates, and SMS alerts.
+          </p>
 
-        <label>Full Name</label>
-        <input
-          name="name"
-          value={form.name}
-          onChange={handleChange}
-          placeholder="Enter full name"
-          required
-        />
+          <div className="brand-feature-list">
+            <div>
+              <FaBell />
+              <span>Targeted timetable notifications</span>
+            </div>
 
-        <label>Registration Number</label>
-        <input
-          name="registrationNumber"
-          value={form.registrationNumber}
-          onChange={handleChange}
-          placeholder="2023-04-00001"
-          required
-        />
+            <div>
+              <FaSms />
+              <span>SMS alerts for affected students</span>
+            </div>
 
-        <label>University Email</label>
-        <input
-          name="email"
-          type="email"
-          value={form.email}
-          onChange={handleChange}
-          placeholder="name@student.udsm.ac.tz"
-          required
-        />
+            <div>
+              <FaDoorOpen />
+              <span>Free venue and event updates</span>
+            </div>
+          </div>
+        </aside>
 
-        <label>Password</label>
-        <input
-          name="password"
-          type="password"
-          value={form.password}
-          onChange={handleChange}
-          placeholder="At least 8 characters, e.g. Khairat@2026"
-          required
-        />
+        <form className="signup-card" onSubmit={handleSignup}>
+          <div className="signup-header">
+            <div className="signup-header-icon">
+              <FaGraduationCap />
+            </div>
 
-        <div className="password-rules">
-          Password must contain uppercase, lowercase, number, and special character.
-        </div>
+            <div>
+              <h2>Create Student Account</h2>
+              <p>Register to access COICT timetable services.</p>
+            </div>
+          </div>
 
-        <label>Department</label>
-        <select
-          name="department"
-          value={form.department}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Select department</option>
-          {departments.map((department) => (
-            <option key={department} value={department}>
-              {department}
-            </option>
-          ))}
-        </select>
+          {error && <div className="signup-error">{error}</div>}
 
-        <label>Programme</label>
-        <select
-          name="programme"
-          value={form.programme}
-          onChange={handleChange}
-          required
-          disabled={!form.department}
-        >
-          <option value="">
-            {form.department ? "Select programme" : "Select department first"}
-          </option>
+          <div className="signup-section">
+            <h3>Personal Information</h3>
 
-          {availableProgrammes.map((programme) => (
-            <option key={programme} value={programme}>
-              {programme}
-            </option>
-          ))}
-        </select>
+            <div className="signup-grid">
+              <div className="input-group">
+                <label>Full Name</label>
+                <div className="input-wrap">
+                  <FaUser />
+                  <input
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Enter full name"
+                    required
+                  />
+                </div>
+              </div>
 
-        <label>Year of Study</label>
-        <select name="year" value={form.year} onChange={handleChange} required>
-          <option value="">Select year</option>
-          {years.map((year) => (
-            <option key={year} value={year}>
-              {year}
-            </option>
-          ))}
-        </select>
+              <div className="input-group">
+                <label>Registration Number</label>
+                <div className="input-wrap">
+                  <FaIdCard />
+                  <input
+                    name="registrationNumber"
+                    value={form.registrationNumber}
+                    onChange={handleChange}
+                    placeholder="2023-04-00001"
+                    required
+                  />
+                </div>
+              </div>
 
-        <button type="submit">Create Account</button>
+              <div className="input-group full">
+                <label>University Email</label>
+                <div className="input-wrap">
+                  <FaEnvelope />
+                  <input
+                    name="email"
+                    type="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    placeholder="name@student.udsm.ac.tz"
+                    required
+                  />
+                </div>
+              </div>
 
-        <div className="signin-link">
-          Already have an account? <Link to="/">Sign in</Link>
-        </div>
-      </form>
+              <div className="input-group full">
+                <label>Phone Number</label>
+                <div className="input-wrap">
+                  <FaPhoneAlt />
+                  <input
+                    name="phone"
+                    value={form.phone}
+                    onChange={handleChange}
+                    placeholder="255712345678"
+                  />
+                </div>
+                <small>Used for SMS alerts when your class is changed.</small>
+              </div>
+            </div>
+          </div>
+
+          <div className="signup-section">
+            <h3>Academic Information</h3>
+
+            <div className="signup-grid">
+              <div className="input-group full">
+                <label>Department</label>
+                <div className="input-wrap">
+                  <FaUniversity />
+                  <select
+                    name="department"
+                    value={form.department}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select department</option>
+                    {departments.map((department) => (
+                      <option key={department} value={department}>
+                        {department}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="input-group full">
+                <label>Programme</label>
+                <div className="input-wrap">
+                  <FaBookOpen />
+                  <select
+                    name="programme"
+                    value={form.programme}
+                    onChange={handleChange}
+                    required
+                    disabled={!form.department}
+                  >
+                    <option value="">
+                      {form.department
+                        ? "Select programme"
+                        : "Select department first"}
+                    </option>
+
+                    {availableProgrammes.map((programme) => (
+                      <option key={programme} value={programme}>
+                        {programme}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="input-group">
+                <label>Year of Study</label>
+                <div className="input-wrap">
+                  <FaCalendarAlt />
+                  <select
+                    name="year"
+                    value={form.year}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select year</option>
+                    {years.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="input-group">
+                <label>Semester</label>
+                <div className="input-wrap">
+                  <FaCalendarAlt />
+                  <select
+                    name="semester"
+                    value={form.semester}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select semester</option>
+                    {semesters.map((semester) => (
+                      <option key={semester} value={semester}>
+                        {semester}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="signup-section">
+            <h3>Security</h3>
+
+            <div className="input-group full">
+              <label>Password</label>
+              <div className="input-wrap">
+                <FaLock />
+                <input
+                  name="password"
+                  type="password"
+                  value={form.password}
+                  onChange={handleChange}
+                  placeholder="At least 8 characters, e.g. Khairat@2026"
+                  required
+                />
+              </div>
+
+              <small>
+                Password must contain uppercase, lowercase, number, and special
+                character.
+              </small>
+            </div>
+          </div>
+
+          <button className="signup-submit" type="submit" disabled={loading}>
+            {loading ? "Creating Account..." : "Create Account"}
+          </button>
+
+          <div className="signin-link">
+            Already have an account? <Link to="/">Sign in</Link>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

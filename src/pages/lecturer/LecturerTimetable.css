@@ -1,0 +1,347 @@
+.lecturer-timetable-page {
+  width: 100%;
+}
+
+.lecturer-timetable-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.lecturer-timetable-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lecturer-timetable-filters {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 2fr repeat(4, 1fr) auto;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.search-box {
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  background: white;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  background: transparent;
+}
+
+.lecturer-timetable-filters select,
+.lecturer-timetable-filters input[type="date"] {
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  padding: 0 10px;
+  color: var(--text-main);
+}
+
+.lecturer-drag-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #eef7fb;
+  border: 1px solid #c8deea;
+  color: #0b4565;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.lecturer-duration-timetable {
+  overflow-x: auto;
+  padding: 0;
+  border-radius: 16px;
+}
+
+.duration-header {
+  display: grid;
+  grid-template-columns: 120px repeat(11, minmax(150px, 1fr));
+  min-width: 1770px;
+}
+
+.duration-day-head,
+.duration-time-head {
+  background: var(--primary);
+  color: white;
+  padding: 14px 12px;
+  font-size: 14px;
+  font-weight: 900;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.duration-day-head {
+  background: #0f3d66;
+}
+
+.duration-day-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  min-width: 1770px;
+  border-bottom: 1px solid var(--border);
+}
+
+.duration-day-name {
+  background: #f8fbfd;
+  color: var(--text-main);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-right: 1px solid var(--border);
+}
+
+.duration-slots {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 10px;
+  background: white;
+  position: relative;
+}
+
+.duration-bg-cell {
+  background: #f8fbfd;
+  border: 1px solid #edf2f6;
+  border-radius: 10px;
+  min-height: 100px;
+}
+
+.duration-bg-cell:hover {
+  background: #eef7fb;
+  border-color: #c8deea;
+}
+
+.duration-session-card {
+  z-index: 2;
+  background: #e2f0f8;
+  border: 1px solid #c8deea;
+  color: #0b4565;
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 100px;
+  box-shadow: 0 3px 10px rgba(7, 68, 100, 0.08);
+  cursor: grab;
+}
+
+.duration-session-card.cancelled {
+  background: #ffe5e5;
+  border-color: #dc2626;
+  color: #991b1b;
+  cursor: not-allowed;
+}
+
+.duration-session-card.rescheduled {
+  background: #fff7cc;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.duration-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.duration-card-top strong {
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.duration-card-top span {
+  background: white;
+  color: var(--primary);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.duration-session-card p {
+  margin: 3px 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-label {
+  margin-top: 6px;
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.cancelled-label {
+  background: #dc2626;
+  color: white;
+}
+
+.rescheduled-label {
+  background: #f59e0b;
+  color: white;
+}
+
+.session-actions {
+  margin-top: 8px;
+}
+
+.cancel-session-btn {
+  border: none;
+  background: #dc2626;
+  color: white;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cancel-session-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.timetable-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.timetable-modal {
+  background: white;
+  width: min(520px, 100%);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+}
+
+.timetable-modal h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  color: var(--text-main);
+}
+
+.timetable-modal p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.timetable-modal label {
+  display: block;
+  margin: 12px 0 7px;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.timetable-modal input,
+.timetable-modal textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px;
+  outline: none;
+}
+
+.timetable-modal textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.modal-actions button {
+  border: none;
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.modal-actions button:first-child {
+  background: #eef3f7;
+  color: var(--text-main);
+}
+
+.modal-actions button:last-child {
+  background: var(--primary);
+  color: white;
+}
+
+.modal-actions .danger {
+  background: #dc2626 !important;
+  color: white;
+}
+
+@media (max-width: 1100px) {
+  .lecturer-timetable-header {
+    flex-direction: column;
+  }
+
+  .lecturer-timetable-filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .search-box {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .lecturer-timetable-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .no-print,
+  .sidebar,
+  .topbar,
+  .footer {
+    display: none !important;
+  }
+
+  .lecturer-duration-timetable {
+    overflow: visible !important;
+  }
+
+  .duration-session-card,
+  .duration-day-head,
+  .duration-time-head {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

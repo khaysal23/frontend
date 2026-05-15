@@ -1,25 +1,58 @@
 import { useEffect, useState, useCallback } from "react";
 import { FaSave, FaSearch } from "react-icons/fa";
+
 import { createTimetableEntry } from "../../services/timetableService";
 import { getCourses } from "../../services/courseService";
 import { getLecturers } from "../../services/userService";
 import { getAvailableVenues } from "../../services/venueService";
+
 import { useToast } from "../../context/ToastContext";
 import PageHeader from "../../components/ui/PageHeader";
 import Button from "../../components/ui/Button";
 import LoadingState from "../../components/ui/LoadingState";
+
 import {
   departments,
   getProgrammesForDepartment,
   toCommaString,
 } from "../../utils/academicData";
+
 import "./TimetableCreation.css";
+
+const initialForm = {
+  selectedDepartments: [],
+  selectedProgrammes: [],
+  year: "",
+  semester: "",
+  course: "",
+  sessionType: "",
+  lecturer: "",
+  venue: "",
+  day: "",
+  startTime: "",
+  endTime: "",
+};
 
 export default function TimetableCreation() {
   const { showToast } = useToast();
 
   const sessionTypes = ["Lecture", "Lab", "Tutorial"];
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+  const timeOptions = [
+    { value: "07:00", label: "07:00 AM" },
+    { value: "08:00", label: "08:00 AM" },
+    { value: "09:00", label: "09:00 AM" },
+    { value: "10:00", label: "10:00 AM" },
+    { value: "11:00", label: "11:00 AM" },
+    { value: "12:00", label: "12:00 PM" },
+    { value: "13:00", label: "01:00 PM" },
+    { value: "14:00", label: "02:00 PM" },
+    { value: "15:00", label: "03:00 PM" },
+    { value: "16:00", label: "04:00 PM" },
+    { value: "17:00", label: "05:00 PM" },
+    { value: "18:00", label: "06:00 PM" },
+  ];
 
   const [saving, setSaving] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
@@ -30,31 +63,31 @@ export default function TimetableCreation() {
 
   const [courseSearch, setCourseSearch] = useState("");
   const [venueSearch, setVenueSearch] = useState("");
-
   const [selectedCourseMeta, setSelectedCourseMeta] = useState(null);
 
-  const [form, setForm] = useState({
-    department: "",
-    selectedProgrammes: [],
-    year: "",
-    semester: "",
-    course: "",
-    sessionType: "",
-    lecturer: "",
-    venue: "",
-    day: "",
-    time: "",
-  });
+  const [form, setForm] = useState(initialForm);
 
-  const availableProgrammes = getProgrammesForDepartment(form.department);
+  const availableProgrammes = [
+    ...new Set(
+      (form.selectedDepartments || []).flatMap((department) =>
+        getProgrammesForDepartment(department)
+      )
+    ),
+  ];
 
   const filteredCourses = courses.filter((course) => {
-    const label = `${course.code} ${course.title} ${course.programmes || ""}`.toLowerCase();
+    const label = `${course?.code || ""} ${course?.title || ""} ${
+      course?.programme || ""
+    } ${course?.programmes || ""}`.toLowerCase();
+
     return label.includes(courseSearch.toLowerCase());
   });
 
   const filteredVenues = venues.filter((venue) => {
-    const label = `${venue.name} ${venue.type} ${venue.status}`.toLowerCase();
+    const label = `${venue?.name || ""} ${venue?.type || ""} ${
+      venue?.status || ""
+    }`.toLowerCase();
+
     return label.includes(venueSearch.toLowerCase());
   });
 
@@ -88,48 +121,76 @@ export default function TimetableCreation() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    if (name === "department") {
-      setForm((prev) => ({
-        ...prev,
-        department: value,
-        selectedProgrammes: [],
-        course: "",
-      }));
-      setSelectedCourseMeta(null);
-      return;
-    }
-
     if (name === "year" || name === "semester") {
       setForm((prev) => ({
         ...prev,
         [name]: value,
         course: "",
       }));
+
       setSelectedCourseMeta(null);
+      setCourseSearch("");
       return;
     }
 
-    setForm((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-  const toggleProgramme = (programme) => {
+  const toggleDepartment = (department) => {
     setForm((prev) => {
-      const exists = prev.selectedProgrammes.includes(programme);
+      const currentDepartments = prev.selectedDepartments || [];
+      const exists = currentDepartments.includes(department);
+
+      const updatedDepartments = exists
+        ? currentDepartments.filter((item) => item !== department)
+        : [...currentDepartments, department];
+
+      const allowedProgrammes = [
+        ...new Set(
+          updatedDepartments.flatMap((item) =>
+            getProgrammesForDepartment(item)
+          )
+        ),
+      ];
 
       return {
         ...prev,
-        selectedProgrammes: exists
-          ? prev.selectedProgrammes.filter((item) => item !== programme)
-          : [...prev.selectedProgrammes, programme],
+        selectedDepartments: updatedDepartments,
+        selectedProgrammes: prev.selectedProgrammes.filter((programme) =>
+          allowedProgrammes.includes(programme)
+        ),
         course: "",
       };
     });
 
     setSelectedCourseMeta(null);
+    setCourseSearch("");
+  };
+
+  const toggleProgramme = (programme) => {
+    setForm((prev) => {
+      const currentProgrammes = prev.selectedProgrammes || [];
+      const exists = currentProgrammes.includes(programme);
+
+      return {
+        ...prev,
+        selectedProgrammes: exists
+          ? currentProgrammes.filter((item) => item !== programme)
+          : [...currentProgrammes, programme],
+        course: "",
+      };
+    });
+
+    setSelectedCourseMeta(null);
+    setCourseSearch("");
   };
 
   const selectCourse = (course) => {
-    const courseName = `${course.code} - ${course.title}`;
+    const courseName = `${course.code || ""} - ${course.title || ""}`;
+
     const sharedProgrammes = course.programmes
       ? course.programmes.split(",").map((item) => item.trim())
       : course.programme
@@ -141,9 +202,10 @@ export default function TimetableCreation() {
     setForm((prev) => ({
       ...prev,
       course: courseName,
-      selectedProgrammes: sharedProgrammes.length
-        ? sharedProgrammes
-        : prev.selectedProgrammes,
+      selectedProgrammes:
+        sharedProgrammes.length > 0
+          ? sharedProgrammes
+          : prev.selectedProgrammes,
     }));
 
     setCourseSearch(courseName);
@@ -152,26 +214,14 @@ export default function TimetableCreation() {
   const selectVenue = (venue) => {
     setForm((prev) => ({
       ...prev,
-      venue: venue.name,
+      venue: venue.name || "",
     }));
 
-    setVenueSearch(`${venue.name} - ${venue.type}`);
+    setVenueSearch(`${venue.name || ""} - ${venue.type || ""}`);
   };
 
   const resetForm = () => {
-    setForm({
-      department: "",
-      selectedProgrammes: [],
-      year: "",
-      semester: "",
-      course: "",
-      sessionType: "",
-      lecturer: "",
-      venue: "",
-      day: "",
-      time: "",
-    });
-
+    setForm(initialForm);
     setCourseSearch("");
     setVenueSearch("");
     setSelectedCourseMeta(null);
@@ -180,12 +230,12 @@ export default function TimetableCreation() {
   const saveEntry = async (e) => {
     e.preventDefault();
 
-    if (!form.department) {
-      showToast("Please select department", "warning");
+    if (!form.selectedDepartments || form.selectedDepartments.length === 0) {
+      showToast("Please select at least one department", "warning");
       return;
     }
 
-    if (form.selectedProgrammes.length === 0) {
+    if (!form.selectedProgrammes || form.selectedProgrammes.length === 0) {
       showToast("Please select at least one programme", "warning");
       return;
     }
@@ -198,7 +248,8 @@ export default function TimetableCreation() {
       "lecturer",
       "venue",
       "day",
-      "time",
+      "startTime",
+      "endTime",
     ];
 
     const missing = requiredFields.find((field) => !form[field]);
@@ -208,11 +259,18 @@ export default function TimetableCreation() {
       return;
     }
 
+    if (form.endTime <= form.startTime) {
+      showToast("End time must be greater than start time", "warning");
+      return;
+    }
+
     try {
       setSaving(true);
 
+      const time = `${form.startTime} - ${form.endTime}`;
+
       await createTimetableEntry({
-        department: form.department,
+        department: toCommaString(form.selectedDepartments),
         programme: form.selectedProgrammes[0],
         programmes: toCommaString(form.selectedProgrammes),
         year: form.year,
@@ -222,11 +280,13 @@ export default function TimetableCreation() {
         lecturer: form.lecturer,
         venue: form.venue,
         day: form.day,
-        time: form.time,
+        startTime: form.startTime,
+        endTime: form.endTime,
+        time,
         cancelled: false,
       });
 
-      showToast("Timetable entry saved successfully for selected programmes");
+      showToast("Timetable entry saved successfully", "success");
       resetForm();
     } catch (error) {
       console.error(error);
@@ -240,7 +300,7 @@ export default function TimetableCreation() {
     <div className="timetable-create-page">
       <PageHeader
         title="Timetable Creation"
-        subtitle="Create shared timetable entries using searchable courses and venues."
+        subtitle="Create timetable entries with shared programmes and accurate time slots."
       />
 
       {loadingData ? (
@@ -248,17 +308,26 @@ export default function TimetableCreation() {
       ) : (
         <form className="timetable-form-card page-card" onSubmit={saveEntry}>
           <div className="form-group">
-            <label>Department</label>
-            <select name="department" value={form.department} onChange={handleChange}>
-              <option value="">Select department</option>
+            <label>Departments</label>
+
+            <div className="programme-checklist">
               {departments.map((department) => (
-                <option key={department}>{department}</option>
+                <label key={department}>
+                  <input
+                    type="checkbox"
+                    checked={(form.selectedDepartments || []).includes(
+                      department
+                    )}
+                    onChange={() => toggleDepartment(department)}
+                  />
+                  {department}
+                </label>
               ))}
-            </select>
+            </div>
           </div>
 
           <div className="form-group">
-            <label>Programmes</label>
+            <label>Programmes / Shared Programmes</label>
 
             {availableProgrammes.length === 0 ? (
               <p className="form-hint">Select a department first.</p>
@@ -268,7 +337,9 @@ export default function TimetableCreation() {
                   <label key={programme}>
                     <input
                       type="checkbox"
-                      checked={form.selectedProgrammes.includes(programme)}
+                      checked={(form.selectedProgrammes || []).includes(
+                        programme
+                      )}
                       onChange={() => toggleProgramme(programme)}
                     />
                     {programme}
@@ -283,19 +354,23 @@ export default function TimetableCreation() {
               <label>Year</label>
               <select name="year" value={form.year} onChange={handleChange}>
                 <option value="">Select year</option>
-                <option>Year 1</option>
-                <option>Year 2</option>
-                <option>Year 3</option>
-                <option>Year 4</option>
+                <option value="Year 1">Year 1</option>
+                <option value="Year 2">Year 2</option>
+                <option value="Year 3">Year 3</option>
+                <option value="Year 4">Year 4</option>
               </select>
             </div>
 
             <div className="form-group">
               <label>Semester</label>
-              <select name="semester" value={form.semester} onChange={handleChange}>
+              <select
+                name="semester"
+                value={form.semester}
+                onChange={handleChange}
+              >
                 <option value="">Select semester</option>
-                <option>Semester 1</option>
-                <option>Semester 2</option>
+                <option value="Semester 1">Semester 1</option>
+                <option value="Semester 2">Semester 2</option>
               </select>
             </div>
           </div>
@@ -329,15 +404,19 @@ export default function TimetableCreation() {
                     return (
                       <button
                         type="button"
-                        key={course.id}
+                        key={course.id || `${course.code}-${course.title}`}
                         onClick={() => selectCourse(course)}
                       >
-                        <strong>{course.code} - {course.title}</strong>
+                        <strong>
+                          {course.code} - {course.title}
+                        </strong>
+
                         {sharedCount > 1 && (
                           <span className="shared-badge">
-                            🔗 Shared across {sharedCount} programmes
+                            Shared across {sharedCount} programmes
                           </span>
                         )}
+
                         <small>{course.programmes || course.programme}</small>
                       </button>
                     );
@@ -348,35 +427,56 @@ export default function TimetableCreation() {
 
             {selectedCourseMeta && (
               <div className="course-detection-box">
-                <strong>{selectedCourseMeta.code} - {selectedCourseMeta.title}</strong>
+                <strong>
+                  {selectedCourseMeta.code} - {selectedCourseMeta.title}
+                </strong>
+
                 {selectedCourseMeta.programmes &&
                   selectedCourseMeta.programmes.split(",").length > 1 && (
                     <span className="shared-badge">
-                      🔗 Shared course detected
+                      Shared course detected
                     </span>
                   )}
-                <p>{selectedCourseMeta.programmes || selectedCourseMeta.programme}</p>
+
+                <p>
+                  {selectedCourseMeta.programmes ||
+                    selectedCourseMeta.programme}
+                </p>
               </div>
             )}
           </div>
 
           <div className="form-group">
             <label>Session Type</label>
-            <select name="sessionType" value={form.sessionType} onChange={handleChange}>
+            <select
+              name="sessionType"
+              value={form.sessionType}
+              onChange={handleChange}
+            >
               <option value="">Select session type</option>
               {sessionTypes.map((item) => (
-                <option key={item}>{item}</option>
+                <option key={item} value={item}>
+                  {item}
+                </option>
               ))}
             </select>
           </div>
 
           <div className="form-group">
             <label>Lecturer</label>
-            <select name="lecturer" value={form.lecturer} onChange={handleChange}>
+            <select
+              name="lecturer"
+              value={form.lecturer}
+              onChange={handleChange}
+            >
               <option value="">Select lecturer</option>
               {lecturers.map((lecturer) => (
-                <option key={lecturer.id} value={lecturer.name}>
-                  {lecturer.name} — {lecturer.department || "Department not set"}
+                <option
+                  key={lecturer.id || lecturer.email || lecturer.name}
+                  value={lecturer.name}
+                >
+                  {lecturer.name} —{" "}
+                  {lecturer.department || "Department not set"}
                 </option>
               ))}
             </select>
@@ -405,7 +505,7 @@ export default function TimetableCreation() {
                   filteredVenues.map((venue) => (
                     <button
                       type="button"
-                      key={venue.id}
+                      key={venue.id || venue.name}
                       onClick={() => selectVenue(venue)}
                     >
                       <strong>{venue.name}</strong>
@@ -426,25 +526,60 @@ export default function TimetableCreation() {
               <select name="day" value={form.day} onChange={handleChange}>
                 <option value="">Select day</option>
                 {days.map((item) => (
-                  <option key={item}>{item}</option>
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
                 ))}
               </select>
             </div>
 
             <div className="form-group">
-              <label>Time</label>
-              <input
-                name="time"
-                value={form.time}
+              <label>Start Time</label>
+              <select
+                name="startTime"
+                value={form.startTime}
                 onChange={handleChange}
-                placeholder="Enter time e.g. 8:00 - 10:00"
-              />
+              >
+                <option value="">Select start time</option>
+                {timeOptions.map((time) => (
+                  <option key={time.value} value={time.value}>
+                    {time.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>End Time</label>
+              <select
+                name="endTime"
+                value={form.endTime}
+                onChange={handleChange}
+              >
+                <option value="">Select end time</option>
+                {timeOptions.map((time) => (
+                  <option key={time.value} value={time.value}>
+                    {time.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
           <div className="selected-programmes-box">
+            <strong>Allocated Departments:</strong>
+            <p>
+              {form.selectedDepartments.length
+                ? form.selectedDepartments.join(", ")
+                : "None selected"}
+            </p>
+
             <strong>Allocated Programmes:</strong>
-            <p>{form.selectedProgrammes.length ? form.selectedProgrammes.join(", ") : "None selected"}</p>
+            <p>
+              {form.selectedProgrammes.length
+                ? form.selectedProgrammes.join(", ")
+                : "None selected"}
+            </p>
           </div>
 
           <div className="form-actions">
@@ -452,7 +587,7 @@ export default function TimetableCreation() {
               {saving ? "Saving..." : "Save Timetable Entry"}
             </Button>
 
-            <Button variant="secondary" onClick={resetForm}>
+            <Button type="button" variant="secondary" onClick={resetForm}>
               Clear
             </Button>
           </div>

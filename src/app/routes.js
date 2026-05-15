@@ -3,46 +3,39 @@ import { Routes, Route } from "react-router-dom";
 import LoginPage from "../pages/auth/LoginPage";
 import SignUpPage from "../pages/auth/SignUpPage";
 
-// STUDENT
 import StudentDashboard from "../pages/student/StudentDashboard";
 import StudentProfile from "../pages/student/StudentProfile";
 import MyTimetablePage from "../pages/student/MyTimetablePage";
 
-// LECTURER
 import LecturerDashboard from "../pages/lecturer/LecturerDashboard";
 import LecturerTimetable from "../pages/lecturer/LecturerTimetable";
 
-// ADMIN
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import UserManagement from "../pages/admin/UserManagement";
+import VerifiedStudentUpload from "../pages/admin/VerifiedStudentUpload";
 import VenueManagement from "../pages/admin/VenueManagement";
 import RoleManagement from "../pages/admin/RoleManagement";
 import TimetableCreation from "../pages/admin/TimetableCreation";
+import AdminTimetableView from "../pages/admin/AdminTimetableView";
 import VenueEventsPage from "../pages/admin/VenueEventsPage";
 import ConflictAlerts from "../pages/admin/ConflictAlerts";
 import Reports from "../pages/admin/Reports";
 import CourseManagement from "../pages/admin/CourseManagement";
 
-// SHARED
 import FreeVenues from "../pages/shared/FreeVenues";
 import VenueEvents from "../pages/shared/VenueEvents";
 import Notifications from "../pages/shared/Notifications";
 
-// LAYOUT + SECURITY
 import DashboardLayout from "../components/layout/DashboardLayout";
 import ProtectedRoute from "../components/layout/ProtectedRoute";
 import RoleGuard from "../components/layout/RoleGuard";
 
-
 export default function RoutesConfig() {
   return (
     <Routes>
-
-      {/* PUBLIC */}
       <Route path="/" element={<LoginPage />} />
       <Route path="/signup" element={<SignUpPage />} />
 
-      {/* PROTECTED AREA */}
       <Route
         element={
           <ProtectedRoute>
@@ -50,13 +43,20 @@ export default function RoutesConfig() {
           </ProtectedRoute>
         }
       >
-
-        {/* ================= ADMIN ================= */}
         <Route
           path="/admin"
           element={
             <RoleGuard allowedRoles={["admin"]}>
               <AdminDashboard />
+            </RoleGuard>
+          }
+        />
+
+        <Route
+          path="/admin/timetable"
+          element={
+            <RoleGuard allowedRoles={["admin"]}>
+              <AdminTimetableView />
             </RoleGuard>
           }
         />
@@ -69,6 +69,14 @@ export default function RoutesConfig() {
             </RoleGuard>
           }
         />
+        <Route
+  path="/admin/verified-students"
+  element={
+    <RoleGuard allowedRoles={["admin"]}>
+      <VerifiedStudentUpload />
+    </RoleGuard>
+  }
+/>
 
         <Route
           path="/roles"
@@ -133,7 +141,6 @@ export default function RoutesConfig() {
           }
         />
 
-        {/* ================= STUDENT ================= */}
         <Route
           path="/student"
           element={
@@ -161,7 +168,6 @@ export default function RoutesConfig() {
           }
         />
 
-        {/* ================= LECTURER ================= */}
         <Route
           path="/lecturer"
           element={
@@ -180,7 +186,6 @@ export default function RoutesConfig() {
           }
         />
 
-        {/* ================= SHARED ================= */}
         <Route
           path="/free-venues"
           element={
@@ -207,7 +212,6 @@ export default function RoutesConfig() {
             </RoleGuard>
           }
         />
-
       </Route>
     </Routes>
   );

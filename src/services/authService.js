@@ -7,34 +7,39 @@ export async function loginUser(credentials) {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      email: credentials.email.trim(),
-      password: credentials.password,
-    }),
+    body: JSON.stringify(credentials),
   });
 
   if (!response.ok) {
-    const message = await getErrorMessage(response, "Invalid email or password");
+    const message = await getErrorMessage(response, "Login failed");
     throw new Error(message);
   }
 
   return response.json();
 }
 
-export async function signupUser(data) {
+export async function signupUser(formData) {
+  const payload = {
+    name: formData.name,
+    email: formData.email,
+    password: formData.password,
+    department: formData.department,
+    programme: formData.programme,
+    year: formData.year,
+    semester: formData.semester,
+    phone: formData.phone,
+    registrationNumber:
+      formData.registrationNumber || formData.registration_number,
+  };
+
+  console.log("SIGNUP PAYLOAD:", payload);
+
   const response = await fetch(`${API_BASE_URL}/auth/signup`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      name: data.name,
-      email: data.email.trim(),
-      department: data.department,
-      programme: data.programme,
-      year: data.year,
-      password: data.password,
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {

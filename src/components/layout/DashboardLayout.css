@@ -33,4 +33,24 @@
   .dashboard-content {
     padding: 20px;
   }
+
+  .floating-sidebar-open-btn {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 2000;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: #0f4560;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(15, 69, 96, 0.25);
+}
+
+.floating-sidebar-open-btn:hover {
+  background: #1d6488;
+}
 }

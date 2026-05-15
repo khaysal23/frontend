@@ -1,25 +1,20 @@
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  FaCalendarDay,
+  FaCalendarWeek,
+  FaClock,
+  FaBookOpen,
+  FaMapMarkerAlt,
+  FaUserTie,
+  FaBell,
+} from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import { useNotifications } from "../../context/NotificationContext";
-import { useTimetable } from "../../context/TimetableContext";
-import {
-  getStudentTimetable,
-  searchTimetable,
-} from "../../services/timetableService";
-import {
-  getMyCourses,
-  removeMyCourse,
-} from "../../services/myCourseService";
-import {
-  departments,
-  getProgrammesForDepartment,
-  normalizeDepartment,
-} from "../../utils/academicData";
+import { getStudentTimetable } from "../../services/timetableService";
+import { getNotifications } from "../../services/notificationService";
 import PageHeader from "../../components/ui/PageHeader";
 import LoadingState from "../../components/ui/LoadingState";
 import EmptyState from "../../components/ui/EmptyState";
-import Button from "../../components/ui/Button";
 import "./StudentDashboard.css";
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -28,429 +23,279 @@ function todayDate() {
   return new Date().toISOString().split("T")[0];
 }
 
-function getDayName(dateString) {
-  return new Date(dateString).toLocaleDateString("en-US", {
-    weekday: "long",
-  });
+function todayName() {
+  return new Date().toLocaleDateString("en-US", { weekday: "long" });
+}
+
+function getStartTimeMinutes(timeText) {
+  if (!timeText) return 99999;
+
+  const start = String(timeText).split("-")[0]?.trim();
+  if (!start || !start.includes(":")) return 99999;
+
+  const [hour, minute] = start.split(":").map(Number);
+  return hour * 60 + minute;
 }
 
 export default function StudentDashboard() {
   const { user } = useAuth();
   const { showToast } = useToast();
-  const { notifications } = useNotifications();
-  const { lastTimetableEvent } = useTimetable();
-
-  const defaultDepartment = normalizeDepartment(user?.department);
-  const defaultProgrammes = getProgrammesForDepartment(defaultDepartment);
-
-  const [department, setDepartment] = useState(defaultDepartment);
-  const [programme, setProgramme] = useState(
-    user?.programme || defaultProgrammes[0] || ""
-  );
-  const [year, setYear] = useState(user?.year || "Year 1");
-  const [semester, setSemester] = useState(user?.semester || "Semester 1");
-  const [date, setDate] = useState(todayDate());
-  const [search, setSearch] = useState("");
 
   const [sessions, setSessions] = useState([]);
-  const [myCourses, setMyCourses] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [hasShownError, setHasShownError] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const availableProgrammes = getProgrammesForDepartment(department);
+  const studentName = user?.name || "Student";
+  const programme = user?.programme || "";
+  const year = user?.year || "";
+  const semester = user?.semester || "Semester 1";
+  const department = user?.department || "";
 
-  const loadMyCourses = useCallback(async () => {
+  const loadDashboard = useCallback(async () => {
     try {
-      const data = await getMyCourses();
-      setMyCourses(Array.isArray(data) ? data : []);
+      setLoading(true);
+
+      const [timetableData, notificationData] = await Promise.all([
+        getStudentTimetable(programme, year, semester, todayDate()),
+        getNotifications(),
+      ]);
+
+      setSessions(Array.isArray(timetableData) ? timetableData : []);
+      setNotifications(Array.isArray(notificationData) ? notificationData : []);
     } catch (error) {
       console.error(error);
+      showToast(error.message || "Failed to load student dashboard", "error");
+      setSessions([]);
+      setNotifications([]);
+    } finally {
+      setLoading(false);
     }
-  }, []);
-
-  const loadTimetable = useCallback(
-    async (targetDate = date) => {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        setSessions([]);
-        return;
-      }
-
-      try {
-        setLoading(true);
-
-        const data = search.trim()
-          ? await searchTimetable(search.trim())
-          : await getStudentTimetable(programme, year, semester, targetDate);
-
-        setSessions(Array.isArray(data) ? data : []);
-        setHasShownError(false);
-      } catch (error) {
-        console.error(error);
-        setSessions([]);
-
-        if (!hasShownError) {
-          showToast(error.message || "Failed to load timetable", "error");
-          setHasShownError(true);
-        }
-      } finally {
-        setLoading(false);
-      }
-    },
-    [programme, year, semester, date, search, showToast, hasShownError]
-  );
+  }, [programme, year, semester, showToast]);
 
   useEffect(() => {
-    loadTimetable(date);
-    loadMyCourses();
-  }, [loadTimetable, loadMyCourses, date]);
-
-  useEffect(() => {
-    if (!lastTimetableEvent || search.trim()) return;
-
-    const eventDate = lastTimetableEvent.date;
-    const eventEntry = lastTimetableEvent.entry;
-
-    if (eventDate && eventDate !== date) return;
-
-    if (lastTimetableEvent.eventType === "DELETED") {
-      setSessions((prev) =>
-        prev.filter(
-          (session) => session.id !== lastTimetableEvent.timetableEntryId
-        )
-      );
-      return;
+    if (programme && year && semester) {
+      loadDashboard();
+    } else {
+      setLoading(false);
     }
+  }, [loadDashboard, programme, year, semester]);
 
-    if (!eventEntry) return;
+  const today = todayName();
 
-    const programmesText = eventEntry.programmes || eventEntry.programme || "";
+  const todaySessions = useMemo(() => {
+    return sessions
+      .filter((session) => session.day === today)
+      .sort((a, b) => getStartTimeMinutes(a.time) - getStartTimeMinutes(b.time));
+  }, [sessions, today]);
 
-    const belongsToStudent =
-      eventEntry.year === year &&
-      eventEntry.semester === semester &&
-      programmesText.toLowerCase().includes(programme.toLowerCase());
-
-    if (!belongsToStudent) return;
-
-    setSessions((prev) => {
-      const exists = prev.some((session) => session.id === eventEntry.id);
-
-      if (lastTimetableEvent.eventType === "CREATED") {
-        return exists ? prev : [...prev, eventEntry];
-      }
-
-      if (
-        lastTimetableEvent.eventType === "CANCELLED" ||
-        lastTimetableEvent.eventType === "RESCHEDULED"
-      ) {
-        return exists
-          ? prev.map((session) =>
-              session.id === eventEntry.id ? eventEntry : session
-            )
-          : [...prev, eventEntry];
-      }
-
-      return prev;
-    });
-  }, [lastTimetableEvent, date, programme, year, semester, search]);
-
-  const handleDepartmentChange = (e) => {
-    const selectedDepartment = e.target.value;
-    const programmes = getProgrammesForDepartment(selectedDepartment);
-
-    setDepartment(selectedDepartment);
-    setProgramme(programmes[0] || "");
-  };
-
-  const times = [
-    ...new Set(
-      sessions
-        .map((session) => session.time)
-        .filter((time) => time && time.trim() !== "")
-    ),
-  ].sort();
-
-  const selectedDayName = getDayName(date);
-
-  const todayClasses = sessions.filter(
-    (session) => session.day === selectedDayName
+  const nextClass = todaySessions.find(
+    (session) =>
+      session.cancelled !== true && session.overrideStatus !== "CANCELLED"
   );
 
-  const upcomingNotifications = notifications.slice(0, 5);
+  const changedSessions = sessions.filter(
+    (session) =>
+      session.cancelled === true ||
+      session.overrideStatus === "CANCELLED" ||
+      session.overrideStatus === "RESCHEDULED"
+  );
 
-  const getSession = (day, time) => {
-    return sessions.find(
-      (session) => session.day === day && session.time === time
-    );
-  };
+  const sessionsByDay = days.map((day) => ({
+    day,
+    count: sessions.filter((session) => session.day === day).length,
+  }));
 
-  const getCardClass = (item) => {
-    if (item.overrideStatus === "CANCELLED" || item.cancelled) return "cancelled";
-    if (item.overrideStatus === "RESCHEDULED") return "rescheduled";
-    return "normal";
-  };
+  const maxDayCount = Math.max(...sessionsByDay.map((item) => item.count), 1);
 
-  const isInMyCourses = (courseName) => {
-    return myCourses.some(
-      (course) => `${course.code} - ${course.title}` === courseName
-    );
-  };
+  const latestNotifications = notifications.slice(0, 3);
 
-  const handleRemoveMyCourse = async (courseName) => {
-    const existing = myCourses.find(
-      (course) => `${course.code} - ${course.title}` === courseName
-    );
-
-    if (!existing) {
-      showToast("This course is not saved in My Courses", "info");
-      return;
-    }
-
-    try {
-      await removeMyCourse(existing.id);
-      showToast("Course removed from My Courses");
-      loadMyCourses();
-    } catch (error) {
-      console.error(error);
-      showToast(error.message || "Failed to remove course", "error");
-    }
-  };
-
-  const printTimetable = () => {
-    window.print();
-  };
+  if (loading) {
+    return <LoadingState text="Loading student dashboard..." />;
+  }
 
   return (
-    <div className="student-page">
+    <div className="student-dashboard-page">
       <PageHeader
         title="Student Dashboard"
-        subtitle={`Viewing timetable for ${programme}, ${year}, ${semester}`}
-        action={
-          <Button variant="secondary" onClick={printTimetable}>
-            Print / Save PDF
-          </Button>
-        }
+        subtitle={`Welcome, ${studentName}. Here is your academic summary for ${semester}.`}
       />
 
-      <div className="global-search-card page-card">
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search timetable by course, lecturer, venue, day, programme..."
-        />
-
-        {search && (
-          <Button variant="secondary" onClick={() => setSearch("")}>
-            Clear Search
-          </Button>
-        )}
-      </div>
-
-      <div className="student-filters page-card">
-        <select value={department} onChange={handleDepartmentChange}>
-          {departments.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-
-        <select value={programme} onChange={(e) => setProgramme(e.target.value)}>
-          {availableProgrammes.map((item) => (
-            <option key={item}>{item}</option>
-          ))}
-        </select>
-
-        <select value={year} onChange={(e) => setYear(e.target.value)}>
-          <option>Year 1</option>
-          <option>Year 2</option>
-          <option>Year 3</option>
-          <option>Year 4</option>
-        </select>
-
-        <select value={semester} onChange={(e) => setSemester(e.target.value)}>
-          <option>Semester 1</option>
-          <option>Semester 2</option>
-        </select>
-
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
-      </div>
-
-      <div className="student-summary-grid">
-        <div className="today-panel page-card">
-          <h2> Today’s Classes</h2>
-          <p className="panel-subtitle">
-            {selectedDayName}, {date}
-          </p>
-
-          {todayClasses.length === 0 ? (
-            <p className="muted-text">No classes for this selected date.</p>
-          ) : (
-            todayClasses.map((item) => (
-              <div
-                className={`today-class ${getCardClass(item)}`}
-                key={`${item.id}-${item.day}-${item.time}`}
-              >
-                <strong>{item.course}</strong>
-                <span>{item.sessionType || "Session"}</span>
-                <p>
-                  {item.time} • {item.venue}
-                </p>
-
-                {item.overrideStatus === "CANCELLED" && <small>Cancelled</small>}
-                {item.overrideStatus === "RESCHEDULED" && (
-                  <small>Rescheduled</small>
-                )}
-              </div>
-            ))
-          )}
-        </div>
-
-        <div className="upcoming-panel page-card">
-          <h2> Recent Timetable Updates</h2>
-          <p className="panel-subtitle">Latest live notifications</p>
-
-          {upcomingNotifications.length === 0 ? (
-            <p className="muted-text">No updates yet.</p>
-          ) : (
-            upcomingNotifications.map((notification) => (
-              <div className="update-item" key={notification.id}>
-                <p>{notification.message}</p>
-                <span>{notification.time}</span>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      <div className="my-courses-panel page-card">
-        <h2> My Courses</h2>
-
-        {myCourses.length === 0 ? (
-          <p className="muted-text">You have not saved any courses yet.</p>
-        ) : (
-          <div className="my-course-list">
-            {myCourses.map((course) => (
-              <span key={course.id}>
-                {course.code} - {course.title}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {loading ? (
-        <LoadingState text="Loading timetable..." />
-      ) : sessions.length === 0 ? (
+      {!programme || !year || !semester ? (
         <EmptyState
-          title="No timetable found"
-          message={
-            search
-              ? `No result found for "${search}".`
-              : `${programme}, ${year}, ${semester} has no sessions for ${date}.`
-          }
+          title="Profile incomplete"
+          message="Please complete your profile information to view your dashboard."
         />
       ) : (
         <>
-          <div className="student-table page-card printable-area">
-            <div className="student-table-header">
-              <div>Time</div>
-
-              {days.map((day) => (
-                <div key={day}>{day}</div>
-              ))}
+          <div className="student-stat-grid">
+            <div className="student-stat-card">
+              <div className="student-stat-icon">
+                <FaCalendarDay />
+              </div>
+              <div>
+                <span>Today’s Classes</span>
+                <strong>{todaySessions.length}</strong>
+              </div>
             </div>
 
-            {times.map((time) => (
-              <div className="student-table-row" key={time}>
-                <div className="time-cell">{time}</div>
-
-                {days.map((day) => {
-                  const item = getSession(day, time);
-
-                  return (
-                    <div className="day-cell" key={`${day}-${time}`}>
-                      {item ? (
-                        <div className={`class-card ${getCardClass(item)}`}>
-                          <strong>{item.course}</strong>
-
-                          <span className="session-type-badge">
-                            {item.sessionType || "Session"}
-                          </span>
-
-                          <p>{item.venue}</p>
-                          <p>{item.lecturer}</p>
-
-                          {item.programmes && (
-                            <p className="shared-programmes">
-                              Shared: {item.programmes}
-                            </p>
-                          )}
-
-                          {isInMyCourses(item.course) && (
-                            <button
-                              className="my-course-btn"
-                              type="button"
-                              onClick={() => handleRemoveMyCourse(item.course)}
-                            >
-                              Remove Saved
-                            </button>
-                          )}
-
-                          {item.overrideStatus === "CANCELLED" && (
-                            <span className="status-text">
-                              Cancelled for {date}
-                            </span>
-                          )}
-
-                          {item.overrideStatus === "RESCHEDULED" && (
-                            <span className="reschedule-text">
-                              Rescheduled for {date}
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="empty-mark">—</span>
-                      )}
-                    </div>
-                  );
-                })}
+            <div className="student-stat-card">
+              <div className="student-stat-icon">
+                <FaCalendarWeek />
               </div>
-            ))}
+              <div>
+                <span>Semester Sessions</span>
+                <strong>{sessions.length}</strong>
+              </div>
+            </div>
+
+            <div className="student-stat-card">
+              <div className="student-stat-icon">
+                <FaClock />
+              </div>
+              <div>
+                <span>Next Class</span>
+                <strong>{nextClass ? nextClass.time : "None"}</strong>
+              </div>
+            </div>
+
+            <div className="student-stat-card">
+              <div className="student-stat-icon">
+                <FaBookOpen />
+              </div>
+              <div>
+                <span>Changed Sessions</span>
+                <strong>{changedSessions.length}</strong>
+              </div>
+            </div>
           </div>
 
-          <div className="mobile-timetable">
-            {sessions.map((item) => (
-              <div
-                className={`mobile-session-card ${getCardClass(item)}`}
-                key={`${item.id}-${item.day}-${item.time}`}
-              >
-                <h3>{item.course}</h3>
-                <p><strong>Type:</strong> {item.sessionType || "Session"}</p>
-                <p><strong>Day:</strong> {item.day}</p>
-                <p><strong>Time:</strong> {item.time}</p>
-                <p><strong>Venue:</strong> {item.venue}</p>
-                <p><strong>Lecturer:</strong> {item.lecturer}</p>
+          <div className="student-dashboard-grid">
+            <div className="student-dashboard-card">
+              <h2>Today’s Schedule</h2>
 
-                {item.programmes && (
+              {todaySessions.length === 0 ? (
+                <p className="student-muted">No classes scheduled for today.</p>
+              ) : (
+                <div className="student-today-list">
+                  {todaySessions.map((session) => (
+                    <div
+                      key={`${session.id}-${session.time}`}
+                      className={`student-today-item ${
+                        session.overrideStatus === "CANCELLED" || session.cancelled
+                          ? "cancelled"
+                          : session.overrideStatus === "RESCHEDULED"
+                          ? "rescheduled"
+                          : ""
+                      }`}
+                    >
+                      <div>
+                        <h3>{session.course}</h3>
+
+                        <p>
+                          <FaClock /> {session.time}
+                        </p>
+
+                        <p>
+                          <FaMapMarkerAlt /> {session.venue}
+                        </p>
+
+                        <p>
+                          <FaUserTie /> {session.lecturer}
+                        </p>
+                      </div>
+
+                      <span>{session.sessionType || "Session"}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="student-dashboard-card">
+              <h2>Upcoming Class</h2>
+
+              {nextClass ? (
+                <div className="student-upcoming-box">
+                  <h3>{nextClass.course}</h3>
                   <p>
-                    <strong>Shared Programmes:</strong> {item.programmes}
+                    <strong>Day:</strong> {nextClass.day}
                   </p>
-                )}
+                  <p>
+                    <strong>Time:</strong> {nextClass.time}
+                  </p>
+                  <p>
+                    <strong>Venue:</strong> {nextClass.venue}
+                  </p>
+                  <p>
+                    <strong>Lecturer:</strong> {nextClass.lecturer}
+                  </p>
+                </div>
+              ) : (
+                <p className="student-muted">No upcoming class for today.</p>
+              )}
+            </div>
 
-                {item.overrideStatus === "CANCELLED" && (
-                  <p className="cancel-text">Cancelled for {date}</p>
-                )}
+            <div className="student-dashboard-card">
+              <h2>Weekly Activity</h2>
 
-                {item.overrideStatus === "RESCHEDULED" && (
-                  <p className="reschedule-text">Rescheduled for {date}</p>
-                )}
+              <div className="student-chart-list">
+                {sessionsByDay.map((item) => (
+                  <div className="student-chart-row" key={item.day}>
+                    <span>{item.day}</span>
+
+                    <div className="student-bar-track">
+                      <div
+                        className="student-bar-fill"
+                        style={{
+                          width: `${(item.count / maxDayCount) * 100}%`,
+                        }}
+                      ></div>
+                    </div>
+
+                    <strong>{item.count}</strong>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+
+            <div className="student-dashboard-card">
+              <h2>Latest Notifications</h2>
+
+              {latestNotifications.length === 0 ? (
+                <p className="student-muted">No notifications available.</p>
+              ) : (
+                <div className="student-notification-list">
+                  {latestNotifications.map((notification) => (
+                    <div
+                      key={notification.id}
+                      className={`student-notification-item ${
+                        notification.read ? "read" : ""
+                      }`}
+                    >
+                      <FaBell />
+                      <p>{notification.message}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="student-dashboard-card academic-info-card">
+              <h2>Academic Information</h2>
+
+              <p>
+                <strong>Department:</strong> {department || "Not set"}
+              </p>
+              <p>
+                <strong>Programme:</strong> {programme || "Not set"}
+              </p>
+              <p>
+                <strong>Year:</strong> {year || "Not set"}
+              </p>
+              <p>
+                <strong>Semester:</strong> {semester || "Semester 1"}
+              </p>
+            </div>
           </div>
         </>
       )}

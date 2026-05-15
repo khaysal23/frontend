@@ -67,3 +67,43 @@
 .sidebar-link.active {
   background: #1d6488;
 }
+
+.sidebar {
+  width: 270px;
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  background: #0f4560;
+  color: white;
+  padding: 24px 14px;
+  box-sizing: border-box;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+}
+
+.sidebar.closed {
+  transform: translateX(-270px);
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.sidebar-close-btn {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: #1d6488;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.sidebar-close-btn:hover {
+  background: #287ca6;
+}

@@ -11,12 +11,7 @@ export async function getNotifications() {
     throw new Error(message);
   }
 
-  const data = await response.json();
-
-  return data.map((item) => ({
-    ...item,
-    read: item.readStatus ?? item.read ?? false,
-  }));
+  return response.json();
 }
 
 export async function markAllNotificationsRead() {
@@ -30,10 +25,5 @@ export async function markAllNotificationsRead() {
     throw new Error(message);
   }
 
-  const data = await response.json();
-
-  return data.map((item) => ({
-    ...item,
-    read: item.readStatus ?? item.read ?? false,
-  }));
+  return response.json();
 }

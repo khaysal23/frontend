@@ -2,12 +2,16 @@ import API_BASE_URL, { getAuthHeaders } from "./api";
 import { getErrorMessage } from "./errorHandler";
 
 export async function getTimetable() {
+  return getAllTimetableEntries();
+}
+
+export async function getAllTimetableEntries() {
   const response = await fetch(`${API_BASE_URL}/timetable`, {
     headers: getAuthHeaders(),
   });
 
   if (!response.ok) {
-    const message = await getErrorMessage(response, "Failed to fetch timetable");
+    const message = await getErrorMessage(response, "Failed to load timetable");
     throw new Error(message);
   }
 
@@ -33,7 +37,10 @@ export async function searchTimetable(keyword) {
 export async function getLecturerTimetable(lecturer, date) {
   const params = new URLSearchParams();
   params.append("lecturer", lecturer);
-  params.append("date", date);
+
+  if (date) {
+    params.append("date", date);
+  }
 
   const response = await fetch(
     `${API_BASE_URL}/timetable/lecturer?${params.toString()}`,
@@ -43,7 +50,10 @@ export async function getLecturerTimetable(lecturer, date) {
   );
 
   if (!response.ok) {
-    const message = await getErrorMessage(response, "Failed to load lecturer timetable");
+    const message = await getErrorMessage(
+      response,
+      "Failed to load lecturer timetable"
+    );
     throw new Error(message);
   }
 
@@ -52,24 +62,27 @@ export async function getLecturerTimetable(lecturer, date) {
 
 export async function getStudentTimetable(programme, year, semester, date) {
   const params = new URLSearchParams();
+
   params.append("programme", programme);
   params.append("year", year);
   params.append("semester", semester);
-  params.append("date", date);
+
+  if (date) {
+    params.append("date", date);
+  }
 
   const response = await fetch(
-    `${API_BASE_URL}/timetable/student?programme=${encodeURIComponent(
-      programme
-    )}&year=${encodeURIComponent(year)}&semester=${encodeURIComponent(
-      semester
-    )}&date=${encodeURIComponent(date)}`,
+    `${API_BASE_URL}/timetable/student?${params.toString()}`,
     {
       headers: getAuthHeaders(),
     }
   );
 
   if (!response.ok) {
-    const message = await getErrorMessage(response, "Failed to fetch student timetable");
+    const message = await getErrorMessage(
+      response,
+      "Failed to fetch student timetable"
+    );
     throw new Error(message);
   }
 
@@ -84,7 +97,10 @@ export async function createTimetableEntry(entry) {
   });
 
   if (!response.ok) {
-    const message = await getErrorMessage(response, "Failed to create timetable entry");
+    const message = await getErrorMessage(
+      response,
+      "Failed to create timetable entry"
+    );
     throw new Error(message);
   }
 
@@ -121,7 +137,10 @@ export async function rescheduleTimetableEntry(id, date, entry, reason = "") {
   );
 
   if (!response.ok) {
-    const message = await getErrorMessage(response, "Failed to reschedule session");
+    const message = await getErrorMessage(
+      response,
+      "Failed to reschedule session"
+    );
     throw new Error(message);
   }
 }
@@ -133,7 +152,10 @@ export async function deleteTimetableEntry(id) {
   });
 
   if (!response.ok) {
-    const message = await getErrorMessage(response, "Failed to delete entry");
+    const message = await getErrorMessage(
+      response,
+      "Failed to delete timetable"
+    );
     throw new Error(message);
   }
 }

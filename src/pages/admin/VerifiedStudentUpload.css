@@ -1,0 +1,151 @@
+.verified-upload-page {
+  width: 100%;
+}
+
+.verified-upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 22px;
+}
+
+.upload-card,
+.format-card {
+  padding: 26px;
+}
+
+.upload-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: #e6f2f8;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin-bottom: 18px;
+}
+
+.upload-card h2,
+.format-card h2 {
+  margin: 0 0 10px;
+  color: var(--text-main);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.upload-card p {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.file-drop-box {
+  border: 2px dashed #b9ccd8;
+  background: #f8fbfd;
+  border-radius: 18px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  cursor: pointer;
+  color: var(--text-main);
+  font-weight: 900;
+  transition: 0.2s ease;
+}
+
+.file-drop-box:hover {
+  border-color: var(--primary);
+  background: #eef7fb;
+}
+
+.file-drop-box svg {
+  font-size: 30px;
+  color: var(--primary);
+}
+
+.file-drop-box input {
+  display: none;
+}
+
+.upload-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.upload-success {
+  margin-top: 18px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  border-radius: 14px;
+  padding: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+}
+
+.format-warning {
+  display: flex;
+  gap: 12px;
+  background: #fff7cc;
+  border: 1px solid #facc15;
+  color: #7c5a00;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.format-warning p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.format-card table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.format-card th,
+.format-card td {
+  padding: 13px;
+  border: 1px solid var(--border);
+  text-align: left;
+  font-size: 13px;
+}
+
+.format-card th {
+  background: var(--primary);
+  color: white;
+  font-weight: 900;
+}
+
+.format-card td {
+  background: white;
+  color: var(--text-main);
+}
+
+.verification-note {
+  margin-top: 18px;
+  background: #f8fbfd;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .verified-upload-grid {
+    grid-template-columns: 1fr;
+  }
+}

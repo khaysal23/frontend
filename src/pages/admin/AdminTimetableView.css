@@ -1,0 +1,228 @@
+.admin-timetable-page {
+  width: 100%;
+}
+
+.admin-timetable-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.admin-timetable-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  color: var(--text-main);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.admin-timetable-header h1 svg {
+  color: var(--primary);
+}
+
+.admin-timetable-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.admin-action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-timetable-filters {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 2fr repeat(6, 1fr) auto;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.search-box {
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  background: white;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+}
+
+.admin-timetable-filters select {
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  padding: 0 10px;
+}
+
+.admin-duration-timetable {
+  overflow-x: auto;
+  padding: 0;
+}
+
+.duration-header {
+  display: grid;
+  grid-template-columns: 120px repeat(11, minmax(150px, 1fr));
+  min-width: 1770px;
+}
+
+.duration-day-head,
+.duration-time-head {
+  background: var(--primary);
+  color: white;
+  padding: 14px 12px;
+  font-size: 14px;
+  font-weight: 900;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.duration-day-head {
+  background: #0f3d66;
+}
+
+.duration-day-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  min-width: 1770px;
+  border-bottom: 1px solid var(--border);
+}
+
+.duration-day-name {
+  background: #f8fbfd;
+  color: var(--text-main);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-right: 1px solid var(--border);
+}
+
+.duration-slots {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 10px;
+  background: white;
+  position: relative;
+}
+
+.duration-bg-cell {
+  background: #f8fbfd;
+  border: 1px solid #edf2f6;
+  border-radius: 10px;
+  min-height: 72px;
+}
+
+.duration-session-card {
+  z-index: 2;
+  background: #e2f0f8;
+  border: 1px solid #c8deea;
+  color: #0b4565;
+  border-radius: 10px;
+  padding: 9px 10px;
+  min-height: 72px;
+  box-shadow: 0 3px 10px rgba(7, 68, 100, 0.08);
+}
+
+.duration-session-card.normal {
+  background: #e2f0f8;
+  border-color: #c8deea;
+}
+
+.duration-session-card.cancelled {
+  background: #ffe5e5;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+.duration-session-card.rescheduled {
+  background: #fff7cc;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.duration-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.duration-card-top strong {
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.duration-session-card span {
+  display: inline-block;
+  margin: 5px 0;
+  background: white;
+  color: var(--primary);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.duration-session-card p {
+  margin: 2px 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.duration-session-card small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+}
+
+.delete-session-btn {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) {
+  .admin-timetable-filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .search-box {
+    grid-column: 1 / -1;
+  }
+}
+
+@media print {
+  .no-print,
+  .sidebar,
+  .topbar {
+    display: none !important;
+  }
+
+  .admin-duration-timetable {
+    overflow: visible !important;
+  }
+
+  .duration-session-card,
+  .duration-day-head,
+  .duration-time-head {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
