@@ -1,0 +1,308 @@
+.staff-signup-page {
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(circle at top left, rgba(15, 61, 102, 0.12), transparent 35%),
+    linear-gradient(135deg, #f6f9fb, #eef4f7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34px;
+}
+
+.staff-signup-shell {
+  width: min(1120px, 100%);
+  min-height: 680px;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 25px 70px rgba(15, 23, 42, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.staff-brand-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0f172a 0%, #12355b 45%, #0f3d66 100%);
+  color: white;
+  padding: 60px 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.staff-brand-panel::before {
+  content: "";
+  position: absolute;
+  width: 270px;
+  height: 270px;
+  border-radius: 50%;
+  background: rgba(120, 210, 255, 0.13);
+  top: -85px;
+  right: -95px;
+}
+
+.staff-brand-panel::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: rgba(120, 210, 255, 0.09);
+  bottom: -85px;
+  left: -85px;
+}
+
+.brand-icon {
+  width: 92px;
+  height: 92px;
+  border-radius: 24px;
+  background: rgba(120, 210, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  margin-bottom: 35px;
+  color: white;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+}
+
+.staff-brand-panel h1 {
+  font-size: 46px;
+  font-weight: 900;
+  margin: 0 0 18px;
+  letter-spacing: -1px;
+  position: relative;
+  z-index: 1;
+}
+
+.staff-brand-panel p {
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 0 0 38px;
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-points {
+  display: grid;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.brand-points span {
+  min-height: 52px;
+  border-radius: 14px;
+  background: rgba(91, 181, 219, 0.32);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  font-weight: 800;
+  color: white;
+}
+
+.staff-form-panel {
+  padding: 46px 56px;
+  overflow-y: auto;
+}
+
+.staff-form-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: #e2f0f8;
+  color: #0f4560;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  margin-bottom: 22px;
+}
+
+.staff-form-panel h1 {
+  margin: 0;
+  color: #071829;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+
+.staff-subtitle {
+  margin: 8px 0 24px;
+  color: #657386;
+  font-size: 15px;
+}
+
+.staff-error {
+  background: #ffe5e5;
+  color: #991b1b;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.staff-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 16px;
+}
+
+.staff-section-title h2 {
+  margin: 0;
+  color: #071829;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.staff-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #d8e0e7;
+}
+
+.staff-form-panel label {
+  display: block;
+  margin: 12px 0 7px;
+  color: #071829;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.staff-input-box {
+  height: 52px;
+  border: 1px solid #d8e0e7;
+  border-radius: 14px;
+  background: white;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+}
+
+.staff-input-box:focus-within {
+  border-color: #0f4560;
+  box-shadow: 0 0 0 3px rgba(15, 69, 96, 0.12);
+}
+
+.staff-input-box svg {
+  color: #7b8a9b;
+  min-width: 18px;
+}
+
+.staff-input-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #071829;
+  font-size: 15px;
+}
+
+.staff-input-box input::placeholder {
+  color: #9aa8b5;
+}
+
+.password-hint {
+  font-size: 13px;
+  color: #64748b;
+  margin: 8px 0 12px;
+  line-height: 1.5;
+}
+
+.staff-terms-row {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 22px !important;
+  color: #657386 !important;
+}
+
+.staff-terms-row input {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.staff-terms-row b {
+  color: #0f4560;
+}
+
+.staff-register-btn {
+  width: 100%;
+  height: 56px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0f4560, #071829);
+  color: white;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 12px 25px rgba(15, 69, 96, 0.25);
+  transition: 0.2s ease;
+}
+
+.staff-register-btn:hover {
+  transform: translateY(-1px);
+}
+
+.staff-register-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.staff-login-link {
+  margin-top: 20px;
+  color: #657386;
+  font-size: 15px;
+  text-align: center;
+}
+
+.staff-login-link a {
+  color: #0f4560;
+  text-decoration: none;
+  font-weight: 900;
+}
+
+@media (max-width: 900px) {
+  .staff-signup-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .staff-brand-panel {
+    padding: 42px 34px;
+  }
+
+  .staff-form-panel {
+    padding: 40px 34px;
+  }
+}
+
+@media (max-width: 520px) {
+  .staff-signup-page {
+    padding: 18px;
+  }
+
+  .staff-form-panel h1 {
+    font-size: 30px;
+  }
+
+  .staff-brand-panel h1 {
+    font-size: 38px;
+  }
+}

@@ -32,6 +32,42 @@ function todayDate() {
   return new Date().toISOString().split("T")[0];
 }
 
+function normalizeYear(value) {
+  if (!value) return "";
+
+  const text = String(value).trim();
+
+  if (/^year\s*[1-4]$/i.test(text)) {
+    return text.replace(/year/i, "Year").replace(/\s+/, " ");
+  }
+
+  if (/^[1-4]$/.test(text)) {
+    return `Year ${text}`;
+  }
+
+  return text;
+}
+
+function normalizeSemester(value) {
+  if (!value) return "";
+
+  const text = String(value).trim();
+
+  if (/^semester\s*[12]$/i.test(text)) {
+    return text.replace(/semester/i, "Semester").replace(/\s+/, " ");
+  }
+
+  if (/^[12]$/.test(text)) {
+    return `Semester ${text}`;
+  }
+
+  return text;
+}
+
+function todayDateSafe() {
+  return todayDate();
+}
+
 function toMinutes(value) {
   if (!value) return null;
 
@@ -111,11 +147,29 @@ export default function MyTimetablePage() {
   const { user } = useAuth();
   const { showToast } = useToast();
 
-  const programme = user?.programme || "";
+  const profileKey = user?.id
+    ? `studentProfile_${user.id}`
+    : "studentProfile_guest";
 
-  const [year, setYear] = useState(user?.year || "Year 1");
-  const [semester, setSemester] = useState(user?.semester || "Semester 1");
-  const [date, setDate] = useState(todayDate());
+  const savedProfile = useMemo(() => {
+    try {
+      return JSON.parse(localStorage.getItem(profileKey) || "{}");
+    } catch {
+      return {};
+    }
+  }, [profileKey]);
+
+  const officialProgramme = savedProfile.programme || user?.programme || "";
+  const officialYear = normalizeYear(savedProfile.year || user?.year || "");
+  const officialSemester = normalizeSemester(
+    savedProfile.semester || user?.semester || ""
+  );
+
+  const [programme] = useState(officialProgramme);
+  const [year, setYear] = useState(officialYear);
+  const [semester, setSemester] = useState(officialSemester);
+  const [date, setDate] = useState(todayDateSafe());
+
   const [search, setSearch] = useState("");
   const [sessionType, setSessionType] = useState("");
   const [dayFilter, setDayFilter] = useState("");
@@ -123,8 +177,14 @@ export default function MyTimetablePage() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    setYear(officialYear);
+    setSemester(officialSemester);
+  }, [officialYear, officialSemester]);
+
   const loadTimetable = useCallback(async () => {
     if (!programme || !year || !semester) {
+      setSessions([]);
       setLoading(false);
       return;
     }
@@ -201,6 +261,8 @@ export default function MyTimetablePage() {
     setSearch("");
     setSessionType("");
     setDayFilter("");
+    setYear(officialYear);
+    setSemester(officialSemester);
   };
 
   if (loading) {
@@ -213,16 +275,24 @@ export default function MyTimetablePage() {
         <PageHeader
           title="My Semester Timetable"
           subtitle={`${programme || "Programme not set"} • ${
-            year || "Year not set"
-          } • ${semester || "Semester not set"}`}
+            officialYear || "Year not set"
+          } • ${officialSemester || "Semester not set"}`}
         />
 
         <div className="student-timetable-actions">
-          <Button variant="secondary" onClick={loadTimetable} icon={<FaSyncAlt />}>
+          <Button
+            variant="secondary"
+            onClick={loadTimetable}
+            icon={<FaSyncAlt />}
+          >
             Refresh
           </Button>
 
-          <Button variant="secondary" onClick={() => window.print()} icon={<FaPrint />}>
+          <Button
+            variant="secondary"
+            onClick={() => window.print()}
+            icon={<FaPrint />}
+          >
             Print / Save PDF
           </Button>
         </div>
@@ -257,7 +327,9 @@ export default function MyTimetablePage() {
         <select value={dayFilter} onChange={(e) => setDayFilter(e.target.value)}>
           <option value="">All Days</option>
           {days.map((item) => (
-            <option key={item}>{item}</option>
+            <option key={item} value={item}>
+              {item}
+            </option>
           ))}
         </select>
 
@@ -273,7 +345,11 @@ export default function MyTimetablePage() {
           <option value="Seminar">Seminar</option>
         </select>
 
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+        />
 
         <Button variant="secondary" onClick={clearFilters}>
           Clear
@@ -290,7 +366,7 @@ export default function MyTimetablePage() {
       {!programme || !year || !semester ? (
         <EmptyState
           title="Profile incomplete"
-          message="Please complete your profile to view your semester timetable."
+          message="Please complete your programme, year, and semester in your profile."
         />
       ) : filteredSessions.length === 0 ? (
         <EmptyState
@@ -340,7 +416,9 @@ export default function MyTimetablePage() {
                   {sessionsForDay.map((session) => (
                     <div
                       key={session.id}
-                      className={`duration-session-card ${getCardClass(session)}`}
+                      className={`duration-session-card ${getCardClass(
+                        session
+                      )}`}
                       style={{
                         gridColumn: getGridColumn(session.time),
                         gridRow: session.lane,

@@ -41,17 +41,28 @@ export default function StudentDashboard() {
   const { user } = useAuth();
   const { showToast } = useToast();
 
+  const profileKey = user?.id
+    ? `studentProfile_${user.id}`
+    : "studentProfile_guest";
+
+  const savedProfile = JSON.parse(localStorage.getItem(profileKey) || "{}");
+
   const [sessions, setSessions] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const studentName = user?.name || "Student";
-  const programme = user?.programme || "";
-  const year = user?.year || "";
-  const semester = user?.semester || "Semester 1";
-  const department = user?.department || "";
+  const studentName = savedProfile.name || user?.name || "Student";
+  const programme = savedProfile.programme || user?.programme || "";
+  const year = savedProfile.year || user?.year || "";
+  const semester = savedProfile.semester || user?.semester || "";
+  const department = savedProfile.department || user?.department || "";
 
   const loadDashboard = useCallback(async () => {
+    if (!programme || !year || !semester) {
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -73,19 +84,17 @@ export default function StudentDashboard() {
   }, [programme, year, semester, showToast]);
 
   useEffect(() => {
-    if (programme && year && semester) {
-      loadDashboard();
-    } else {
-      setLoading(false);
-    }
-  }, [loadDashboard, programme, year, semester]);
+    loadDashboard();
+  }, [loadDashboard]);
 
   const today = todayName();
 
   const todaySessions = useMemo(() => {
     return sessions
       .filter((session) => session.day === today)
-      .sort((a, b) => getStartTimeMinutes(a.time) - getStartTimeMinutes(b.time));
+      .sort(
+        (a, b) => getStartTimeMinutes(a.time) - getStartTimeMinutes(b.time)
+      );
   }, [sessions, today]);
 
   const nextClass = todaySessions.find(
@@ -117,13 +126,15 @@ export default function StudentDashboard() {
     <div className="student-dashboard-page">
       <PageHeader
         title="Student Dashboard"
-        subtitle={`Welcome, ${studentName}. Here is your academic summary for ${semester}.`}
+        subtitle={`Welcome, ${studentName}. Here is your academic summary for ${
+          semester || "your semester"
+        }.`}
       />
 
       {!programme || !year || !semester ? (
         <EmptyState
           title="Profile incomplete"
-          message="Please complete your profile information to view your dashboard."
+          message="Please complete your programme, year, and semester in your profile."
         />
       ) : (
         <>
@@ -181,7 +192,8 @@ export default function StudentDashboard() {
                     <div
                       key={`${session.id}-${session.time}`}
                       className={`student-today-item ${
-                        session.overrideStatus === "CANCELLED" || session.cancelled
+                        session.overrideStatus === "CANCELLED" ||
+                        session.cancelled
                           ? "cancelled"
                           : session.overrideStatus === "RESCHEDULED"
                           ? "rescheduled"
@@ -293,7 +305,7 @@ export default function StudentDashboard() {
                 <strong>Year:</strong> {year || "Not set"}
               </p>
               <p>
-                <strong>Semester:</strong> {semester || "Semester 1"}
+                <strong>Semester:</strong> {semester || "Not set"}
               </p>
             </div>
           </div>

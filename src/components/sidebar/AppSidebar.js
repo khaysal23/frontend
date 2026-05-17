@@ -16,6 +16,7 @@ import {
   FaRegFileAlt,
   FaBookOpen,
   FaFileExcel,
+  FaFileUpload,
 } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 
@@ -152,7 +153,9 @@ export default function AppSidebar({ sidebarOpen, setSidebarOpen }) {
                 <NavLink to="/timetable-create" className="sidebar-link">
                   <FaCalendarPlus /> <span>Timetable Creation</span>
                 </NavLink>
-
+<NavLink to="/timetable-bulk-upload" className="sidebar-link">
+  <FaFileUpload /> <span>Bulk Upload</span>
+</NavLink>
                 <NavLink to="/admin/timetable" className="sidebar-link">
                   <FaCalendarAlt /> <span>View Timetable</span>
                 </NavLink>

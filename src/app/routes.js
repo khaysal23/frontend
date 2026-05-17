@@ -2,6 +2,8 @@ import { Routes, Route } from "react-router-dom";
 
 import LoginPage from "../pages/auth/LoginPage";
 import SignUpPage from "../pages/auth/SignUpPage";
+import SignupOptionsPage from "../pages/auth/SignupOptionsPage";
+import StaffSignupPage from "../pages/auth/StaffSignupPage";
 
 import StudentDashboard from "../pages/student/StudentDashboard";
 import StudentProfile from "../pages/student/StudentProfile";
@@ -16,6 +18,7 @@ import VerifiedStudentUpload from "../pages/admin/VerifiedStudentUpload";
 import VenueManagement from "../pages/admin/VenueManagement";
 import RoleManagement from "../pages/admin/RoleManagement";
 import TimetableCreation from "../pages/admin/TimetableCreation";
+import TimetableBulkUpload from "../pages/admin/TimetableBulkUpload";
 import AdminTimetableView from "../pages/admin/AdminTimetableView";
 import VenueEventsPage from "../pages/admin/VenueEventsPage";
 import ConflictAlerts from "../pages/admin/ConflictAlerts";
@@ -35,6 +38,8 @@ export default function RoutesConfig() {
     <Routes>
       <Route path="/" element={<LoginPage />} />
       <Route path="/signup" element={<SignUpPage />} />
+      <Route path="/signup-options" element={<SignupOptionsPage />} />
+<Route path="/staff-signup" element={<StaffSignupPage />} />
 
       <Route
         element={
@@ -95,6 +100,14 @@ export default function RoutesConfig() {
             </RoleGuard>
           }
         />
+        <Route
+  path="/timetable-bulk-upload"
+  element={
+    <RoleGuard allowedRoles={["admin"]}>
+      <TimetableBulkUpload />
+    </RoleGuard>
+  }
+/>
 
         <Route
           path="/venues"

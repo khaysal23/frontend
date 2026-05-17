@@ -1,0 +1,166 @@
+.signup-options-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+
+  background:
+    radial-gradient(circle at top left,
+      rgba(11, 52, 120, 0.08),
+      transparent 30%),
+    linear-gradient(
+      135deg,
+      #f5f7fb 0%,
+      #eef2f8 50%,
+      #f5f7fb 100%
+    );
+}
+
+.signup-options-card {
+  width: 520px;
+  max-width: 95%;
+
+  background: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+
+  border-radius: 28px;
+  padding: 50px 40px;
+
+  border: 1px solid rgba(255,255,255,0.6);
+
+  box-shadow:
+    0 10px 35px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255,255,255,0.35);
+
+  text-align: center;
+}
+
+/* Top Icon */
+
+.top-icon {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 22px;
+
+  border-radius: 50%;
+  border: 3px solid #0b3478;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: #0b3478;
+  font-size: 34px;
+  background: white;
+}
+
+/* Title */
+
+.signup-options-card h1 {
+  font-size: 34px;
+  font-weight: 700;
+  color: #0b3478;
+  margin-bottom: 10px;
+}
+
+/* Subtitle */
+
+.subtitle {
+  font-size: 18px;
+  color: #6b7280;
+  margin-bottom: 50px;
+}
+
+/* Options */
+
+.option-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 45px;
+}
+
+.option-card {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  transition: transform 0.25s ease;
+}
+
+.option-card:hover {
+  transform: translateY(-4px);
+}
+
+/* ICON CIRCLES */
+
+.option-icon {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #0b3478;
+  color: white;
+
+  font-size: 42px;
+
+  box-shadow: 0 8px 20px rgba(11, 52, 120, 0.2);
+}
+
+/* Text below icons */
+
+.option-card span {
+  margin-top: 16px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0b3478;
+}
+
+/* OR */
+
+.or-text {
+  font-size: 30px;
+  font-weight: 700;
+  color: #7b8794;
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  .signup-options-card {
+    padding: 40px 25px;
+  }
+
+  .signup-options-card h1 {
+    font-size: 28px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+  }
+
+  .option-wrapper {
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .option-icon {
+    width: 85px;
+    height: 85px;
+    font-size: 34px;
+  }
+
+  .option-card span {
+    font-size: 18px;
+  }
+}

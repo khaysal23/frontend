@@ -1,5 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { loginUser, signupUser } from "../services/authService";
+import {
+  loginUser,
+  signupUser,
+  staffSignupUser,
+} from "../services/authService";
 
 const AuthContext = createContext(null);
 
@@ -14,25 +18,22 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const buildLoggedInUser = (data) => {
-    return {
-      id: data.id,
-      name: data.name,
-      email: data.email,
-      role: data.role,
-      token: data.token,
-      department: data.department,
-      programme: data.programme,
-      year: data.year,
-      semester: data.semester,
-      phone: data.phone,
-      registrationNumber: data.registrationNumber,
-    };
-  };
+  const buildLoggedInUser = (data) => ({
+    id: data.id,
+    name: data.name,
+    email: data.email,
+    role: data.role,
+    token: data.token,
+    department: data.department,
+    programme: data.programme,
+    year: data.year,
+    semester: data.semester,
+    phone: data.phone,
+    registrationNumber: data.registrationNumber,
+  });
 
   const login = async (email, password) => {
     const data = await loginUser({ email, password });
-
     const loggedInUser = buildLoggedInUser(data);
 
     localStorage.setItem("user", JSON.stringify(loggedInUser));
@@ -40,7 +41,8 @@ export function AuthProvider({ children }) {
 
     return loggedInUser;
   };
-const signup = async (formData) => {
+
+  const signup = async (formData) => {
     const data = await signupUser({
       name: formData.name,
       email: formData.email,
@@ -62,6 +64,16 @@ const signup = async (formData) => {
     return loggedInUser;
   };
 
+  const staffSignup = async (formData) => {
+    const data = await staffSignupUser({
+      email: formData.email,
+      password: formData.password,
+      department: formData.department,
+    });
+
+    return buildLoggedInUser(data);
+  };
+
   const updateLoggedInUser = (updatedData) => {
     const updatedUser = {
       ...user,
@@ -79,7 +91,14 @@ const signup = async (formData) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, login, signup, logout, updateLoggedInUser }}
+      value={{
+        user,
+        login,
+        signup,
+        staffSignup,
+        logout,
+        updateLoggedInUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

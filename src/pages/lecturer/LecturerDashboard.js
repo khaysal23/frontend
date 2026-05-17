@@ -6,6 +6,7 @@ import {
   FaExchangeAlt,
   FaChalkboardTeacher,
   FaMapMarkerAlt,
+  FaFilter,
 } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -16,6 +17,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import "./LecturerDashboard.css";
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const semesters = ["Semester 1", "Semester 2"];
 
 function todayDate() {
   return new Date().toISOString().split("T")[0];
@@ -32,6 +34,9 @@ function getStartTimeMinutes(timeText) {
   if (!start || !start.includes(":")) return 99999;
 
   const [hour, minute] = start.split(":").map(Number);
+
+  if (Number.isNaN(hour) || Number.isNaN(minute)) return 99999;
+
   return hour * 60 + minute;
 }
 
@@ -43,6 +48,7 @@ export default function LecturerDashboard() {
 
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [semester, setSemester] = useState("Semester 1");
 
   const loadDashboardData = useCallback(async () => {
     try {
@@ -63,22 +69,33 @@ export default function LecturerDashboard() {
     loadDashboardData();
   }, [loadDashboardData]);
 
+  const filteredSessions = useMemo(() => {
+    return sessions.filter(
+      (session) =>
+        !semester ||
+        String(session.semester || "").trim().toLowerCase() ===
+          semester.toLowerCase()
+    );
+  }, [sessions, semester]);
+
   const today = todayName();
 
   const todaySessions = useMemo(() => {
-    return sessions
+    return filteredSessions
       .filter((session) => session.day === today)
-      .sort((a, b) => getStartTimeMinutes(a.time) - getStartTimeMinutes(b.time));
-  }, [sessions, today]);
+      .sort(
+        (a, b) => getStartTimeMinutes(a.time) - getStartTimeMinutes(b.time)
+      );
+  }, [filteredSessions, today]);
 
   const changedSessions = useMemo(() => {
-    return sessions.filter(
+    return filteredSessions.filter(
       (session) =>
         session.cancelled === true ||
         session.overrideStatus === "CANCELLED" ||
         session.overrideStatus === "RESCHEDULED"
     );
-  }, [sessions]);
+  }, [filteredSessions]);
 
   const nextClass = todaySessions.find(
     (session) =>
@@ -87,16 +104,19 @@ export default function LecturerDashboard() {
 
   const sessionsByDay = days.map((day) => ({
     day,
-    count: sessions.filter((session) => session.day === day).length,
+    count: filteredSessions.filter((session) => session.day === day).length,
   }));
 
-  const sessionsByType = ["Lecture", "Lab", "Tutorial"].map((type) => ({
-    type,
-    count: sessions.filter(
-      (session) =>
-        String(session.sessionType || "").toLowerCase() === type.toLowerCase()
-    ).length,
-  }));
+  const sessionsByType = ["Lecture", "Lab", "Tutorial", "Practical", "Seminar"].map(
+    (type) => ({
+      type,
+      count: filteredSessions.filter(
+        (session) =>
+          String(session.sessionType || "").toLowerCase() ===
+          type.toLowerCase()
+      ).length,
+    })
+  );
 
   const maxDayCount = Math.max(...sessionsByDay.map((item) => item.count), 1);
   const maxTypeCount = Math.max(...sessionsByType.map((item) => item.count), 1);
@@ -107,15 +127,28 @@ export default function LecturerDashboard() {
 
   return (
     <div className="lecturer-dashboard-page">
-      <PageHeader
-        title="Lecturer Dashboard"
-        subtitle={`Welcome, ${lecturerName}. Here is your teaching summary for today and this week.`}
-      />
+      <div className="lecturer-dashboard-top">
+        <PageHeader
+          title="Lecturer Dashboard"
+          subtitle={`Welcome, ${lecturerName}. Teaching summary for ${semester}.`}
+        />
 
-      {sessions.length === 0 ? (
+        <div className="lecturer-dashboard-filter">
+          <FaFilter />
+          <select value={semester} onChange={(e) => setSemester(e.target.value)}>
+            {semesters.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {filteredSessions.length === 0 ? (
         <EmptyState
           title="No teaching sessions found"
-          message="Your timetable has no sessions assigned yet."
+          message={`No sessions assigned for ${semester}.`}
         />
       ) : (
         <>
@@ -135,8 +168,8 @@ export default function LecturerDashboard() {
                 <FaCalendarWeek />
               </div>
               <div>
-                <span>This Week’s Sessions</span>
-                <strong>{sessions.length}</strong>
+                <span>{semester} Sessions</span>
+                <strong>{filteredSessions.length}</strong>
               </div>
             </div>
 
@@ -172,7 +205,8 @@ export default function LecturerDashboard() {
                   {todaySessions.map((session) => (
                     <div
                       className={`today-class-item ${
-                        session.overrideStatus === "CANCELLED" || session.cancelled
+                        session.overrideStatus === "CANCELLED" ||
+                        session.cancelled
                           ? "cancelled"
                           : session.overrideStatus === "RESCHEDULED"
                           ? "rescheduled"
@@ -182,12 +216,15 @@ export default function LecturerDashboard() {
                     >
                       <div>
                         <h3>{session.course}</h3>
+
                         <p>
                           <FaClock /> {session.time}
                         </p>
+
                         <p>
                           <FaMapMarkerAlt /> {session.venue}
                         </p>
+
                         <p>
                           <FaChalkboardTeacher />{" "}
                           {session.programmes || session.programme}
@@ -208,12 +245,16 @@ export default function LecturerDashboard() {
                 {sessionsByDay.map((item) => (
                   <div className="chart-row" key={item.day}>
                     <span>{item.day}</span>
+
                     <div className="bar-track">
                       <div
                         className="bar-fill"
-                        style={{ width: `${(item.count / maxDayCount) * 100}%` }}
+                        style={{
+                          width: `${(item.count / maxDayCount) * 100}%`,
+                        }}
                       ></div>
                     </div>
+
                     <strong>{item.count}</strong>
                   </div>
                 ))}
@@ -227,12 +268,16 @@ export default function LecturerDashboard() {
                 {sessionsByType.map((item) => (
                   <div className="chart-row" key={item.type}>
                     <span>{item.type}</span>
+
                     <div className="bar-track">
                       <div
                         className="bar-fill"
-                        style={{ width: `${(item.count / maxTypeCount) * 100}%` }}
+                        style={{
+                          width: `${(item.count / maxTypeCount) * 100}%`,
+                        }}
                       ></div>
                     </div>
+
                     <strong>{item.count}</strong>
                   </div>
                 ))}
@@ -245,15 +290,19 @@ export default function LecturerDashboard() {
               {nextClass ? (
                 <div className="upcoming-class-box">
                   <h3>{nextClass.course}</h3>
+
                   <p>
                     <strong>Day:</strong> {nextClass.day}
                   </p>
+
                   <p>
                     <strong>Time:</strong> {nextClass.time}
                   </p>
+
                   <p>
                     <strong>Venue:</strong> {nextClass.venue}
                   </p>
+
                   <p>
                     <strong>Programmes:</strong>{" "}
                     {nextClass.programmes || nextClass.programme}

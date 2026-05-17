@@ -31,13 +31,18 @@ export default function LoginPage() {
     e.preventDefault();
 
     try {
-      const user = await login(form.email, form.password);
+      const email = form.email.trim().toLowerCase();
+      const password = form.password.trim();
+
+      const user = await login(email, password);
 
       if (user.role === "admin") navigate("/admin");
-      if (user.role === "lecturer") navigate("/lecturer");
-      if (user.role === "student") navigate("/student");
-    } catch {
-      setError("Invalid email or password");
+      else if (user.role === "lecturer") navigate("/lecturer");
+      else if (user.role === "student") navigate("/student");
+      else navigate("/");
+    } catch (error) {
+      console.error("LOGIN ERROR:", error);
+      setError(error.message || "Invalid email or password");
     }
   };
 
@@ -111,14 +116,13 @@ export default function LoginPage() {
           </button>
 
           <div className="signup-link">
-            New student? <Link to="/signup">Create an account</Link>
+            New student or staff? <Link to="/signup-options">Create an account</Link>
           </div>
 
           <div className="demo-text">
             <strong>Demo Accounts</strong>
             <span>Admin: admin@udsm.ac.tz / admin123</span>
             <span>Lecturer: mwanga@udsm.ac.tz / lecturer123</span>
-      
           </div>
         </form>
       </div>

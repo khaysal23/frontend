@@ -26,11 +26,19 @@ const years = ["Year 1", "Year 2", "Year 3", "Year 4"];
 const semesters = ["Semester 1", "Semester 2"];
 
 export default function StudentProfile() {
-  const { user } = useAuth();
+  const { user, updateLoggedInUser } = useAuth();
   const { showToast } = useToast();
 
-  const savedProfile = JSON.parse(localStorage.getItem("studentProfile") || "{}");
-  const savedPhoto = localStorage.getItem("studentProfilePhoto") || "";
+  const profileKey = user?.id
+    ? `studentProfile_${user.id}`
+    : "studentProfile_guest";
+
+  const photoKey = user?.id
+    ? `studentProfilePhoto_${user.id}`
+    : "studentProfilePhoto_guest";
+
+  const savedProfile = JSON.parse(localStorage.getItem(profileKey) || "{}");
+  const savedPhoto = localStorage.getItem(photoKey) || "";
 
   const defaultDepartment = normalizeDepartment(
     savedProfile.department || user?.department || ""
@@ -111,7 +119,7 @@ export default function StudentProfile() {
     reader.onloadend = () => {
       const image = reader.result;
       setPhoto(image);
-      localStorage.setItem("studentProfilePhoto", image);
+      localStorage.setItem(photoKey, image);
       showToast("Profile photo updated");
     };
 
@@ -120,7 +128,7 @@ export default function StudentProfile() {
 
   const removePhoto = () => {
     setPhoto("");
-    localStorage.removeItem("studentProfilePhoto");
+    localStorage.removeItem(photoKey);
     showToast("Profile photo removed");
   };
 
@@ -148,7 +156,19 @@ export default function StudentProfile() {
       return;
     }
 
-    localStorage.setItem("studentProfile", JSON.stringify(form));
+    localStorage.setItem(profileKey, JSON.stringify(form));
+
+    updateLoggedInUser({
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
+      department: form.department,
+      programme: form.programme,
+      year: form.year,
+      semester: form.semester,
+      registrationNumber: form.registrationNumber,
+    });
+
     showToast("Profile updated successfully");
   };
 
@@ -162,7 +182,11 @@ export default function StudentProfile() {
       <div className="profile-hero page-card">
         <div className="profile-photo-wrap">
           <div className="profile-photo">
-            {photo ? <img src={photo} alt="Student profile" /> : <span>{initials}</span>}
+            {photo ? (
+              <img src={photo} alt="Student profile" />
+            ) : (
+              <span>{initials}</span>
+            )}
           </div>
 
           <label className="photo-upload-btn">
@@ -243,7 +267,10 @@ export default function StudentProfile() {
         <form className="profile-form page-card" onSubmit={saveProfile}>
           <div className="form-section-title">
             <h2>Editable Information</h2>
-            <p>Update contact and academic information used by the timetable system.</p>
+            <p>
+              Update contact and academic information used by the timetable
+              system.
+            </p>
           </div>
 
           <div className="form-grid">

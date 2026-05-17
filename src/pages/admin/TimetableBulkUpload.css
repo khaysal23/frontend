@@ -1,0 +1,248 @@
+.bulk-upload-page {
+  width: 100%;
+}
+
+.bulk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.bulk-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  color: var(--text-main);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.bulk-header h1 svg {
+  color: var(--primary);
+}
+
+.bulk-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  max-width: 760px;
+}
+
+.bulk-upload-card {
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.upload-drop-area {
+  border: 2px dashed #c8deea;
+  border-radius: 18px;
+  background: #f8fbfd;
+  padding: 34px;
+  text-align: center;
+}
+
+.upload-drop-area > svg {
+  font-size: 54px;
+  color: var(--primary);
+  margin-bottom: 14px;
+}
+
+.upload-drop-area h2 {
+  margin: 0 0 8px;
+  color: var(--text-main);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.upload-drop-area p {
+  margin: 0 auto 18px;
+  color: var(--text-muted);
+  max-width: 720px;
+  line-height: 1.6;
+}
+
+.upload-drop-area input[type="file"] {
+  display: block;
+  margin: 0 auto 18px;
+  max-width: 420px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px;
+  background: white;
+}
+
+.selected-file {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 13px;
+  color: var(--text-main);
+  font-weight: 800;
+}
+
+.selected-file svg {
+  color: #16803c;
+}
+
+.selected-file button {
+  border: none;
+  background: #ffe5e5;
+  color: #991b1b;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.upload-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.bulk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.bulk-stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bulk-stat-card span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.bulk-stat-card strong {
+  color: var(--primary);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.bulk-stat-card.success strong {
+  color: #15803d;
+}
+
+.bulk-stat-card.danger strong {
+  color: #dc2626;
+}
+
+.bulk-preview-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.preview-header {
+  padding: 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.preview-header h2 {
+  margin: 0 0 4px;
+  color: var(--text-main);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.preview-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.bulk-table-wrapper {
+  overflow-x: auto;
+}
+
+.bulk-table {
+  width: 100%;
+  min-width: 1250px;
+  border-collapse: collapse;
+}
+
+.bulk-table th {
+  background: var(--primary);
+  color: white;
+  text-align: left;
+  padding: 13px;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.bulk-table td {
+  padding: 12px 13px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-main);
+  vertical-align: top;
+}
+
+.bulk-table tr:nth-child(even) td {
+  background: #f8fbfd;
+}
+
+.bulk-table tr.invalid-row td {
+  background: #fff1f2;
+}
+
+.row-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.row-status.valid {
+  color: #15803d;
+}
+
+.row-status.invalid {
+  color: #dc2626;
+}
+
+.error-cell {
+  color: #991b1b !important;
+  font-weight: 700;
+  min-width: 260px;
+}
+
+@media (max-width: 900px) {
+  .bulk-header,
+  .preview-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bulk-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .upload-actions {
+    flex-direction: column;
+  }
+}
